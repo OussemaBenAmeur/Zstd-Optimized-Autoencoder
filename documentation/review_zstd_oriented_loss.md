@@ -21,9 +21,13 @@ trained v3 checkpoint and the seeded initialization this config starts from:
 
 Launched as is, a λ sweep would cost roughly 8–13 hours and most likely produce "MSE +
 encoder noise + a weak shrink-toward-zero push". It would not test the research question
-cleanly. Below: what the branch does, the evidence, and a concrete alternative that
-keeps "actual Zstd size" as the measured outcome. **The v3 checkpoint is now available**,
-so the experiment can start from the common checkpoint as the cahier requires.
+cleanly.
+
+**What I propose is not a redesign. It is three targeted changes to this branch**, each tied
+to an explicit cahier requirement (§4). Your real-Zstd measurement stays the loss value
+that is logged and reported; only the gradient source, the starting point and the decoder
+input change. **The v3 checkpoint is now available** as a release, so the experiment can
+start from the common checkpoint as the cahier requires.
 
 ---
 
@@ -94,8 +98,9 @@ fewer distinct symbols and therefore smaller files. The extra int8 quantization 
 invisible until `evaluate.py`. Over 30k steps the noise averages out and this small
 shrink bias is what accumulates. So any bpp reduction we observe will be hard to
 distinguish from "coarser effective quantization", which the A side could also get for free
-by changing its quantizer step. A fair comparison needs (a) quantization simulated in
-training for both models and (b) A's own rate–distortion curve.
+by changing its quantizer step. A fair comparison needs quantization simulated in training
+for both models (change 3 in §4) and, if B does not dominate A outright, a comparison at equal
+quality (§4.4).
 
 ### 3.4 Training from scratch departs from the protocol and multiplies the cost
 The cahier (§3) specifies: train an initial model, save a **common checkpoint**, then
@@ -116,64 +121,89 @@ published (below), so this is easy to fix.
 - `main` and the feature branch have diverged (`8996cb2`), so the merge into `train.py`
   needs care.
 
-## 4. Proposal: keep "actual Zstd size" as the outcome, change what drives the gradient
+## 4. Proposal: three targeted changes to this branch
 
-### 4.1 Start from the common checkpoint (cahier §3)
-Fine-tune **A (λ = 0)** and **B (λ > 0)** from `baseline_v3_best_step29000.pt` with the
-same seed, data stream and budget, for example 5,000 steps with the learning rate decaying
-from 1e-4 to 1e-5. At ~11 steps/s that is **~8 min per run**; A plus five λ values plus
-evaluations come to about an hour. A must be fine-tuned too, not "v3 as is", so both get the
-same extra training.
+Everything else in the branch stays: the frozen quantizer, the real codec and `measure()`,
+the configs, exact resume, the λ = 0 control and your tests.
 
-### 4.2 Simulate quantization in training for both A and B
-Feed the decoder `z + scales · U(−½, ½)` with the **frozen** v3 scales (the standard
-additive-noise relaxation of rounding), and log or select checkpoints on **int8** validation
-PSNR. This closes the "shrink the latents for free" loophole of §3.3 and keeps A and B
-symmetric.
+| # | Change | Cahier requirement it serves | Why your branch does not meet it yet |
+|---|---|---|---|
+| 1 | Fine-tune **A (λ = 0)** and **B (λ > 0)** from the `baseline-v3` release, with the same seed, data stream and number of steps | §3 steps 1–2: common checkpoint, then **continue** A and B with comparable budgets | Each λ trains from scratch (§3.4) |
+| 2 | **Backward only:** take the rate gradient from the byte entropy of the noisy int8 latent; **keep the forward value = your exact Zstd bpp** | §3: R̂ must be a **differentiable** approximation, designed **and tested** to be usable by backpropagation | The finite-difference gradient is measurably noise (§3.1–3.2) |
+| 3 | Decoder input `z + scales · U(−½, ½)` (frozen v3 scales) in **both** A and B; log int8 validation PSNR | §3: "taking quantization into account" | The decoder never sees quantization, so the shrink bias is invisible (§3.3) |
 
-### 4.3 Drive the gradient with a differentiable estimate of the bits that Zstd actually spends, and keep measuring real Zstd
-Our evaluations show that, on int8 latents, Zstd mostly behaves like an order-0 entropy
-coder:
+### 4.1 Common checkpoint (change 1)
+For example 5,000 fine-tuning steps with the learning rate decaying from 1e-4 to 1e-5, at ~11
+steps/s: **~8 min per run**. A must be fine-tuned too, not taken as "v3 as is", so both models
+get the same extra training. If B has too little room to move, the budget can go to ~10k steps
+(still ~2 h for A plus five λ values, evaluations included).
 
-| Evaluation (100 test images, int8) | Pearson r (Zstd bytes vs order-0 entropy bytes) | Zstd / entropy, median | range |
+### 4.2 Gradient source (change 2): entropy of the bytes Zstd codes
+Zstd codes literal bytes with **one Huffman table per block (≤ 128 KB)**, built from the
+**pooled** byte histogram of that block, not one table per channel. A 256² training crop's latent
+is 16 KB, i.e. one block. The matching approximation is therefore the **order-0 entropy of the
+whole latent's bytes**, made differentiable with a soft histogram over the noisy symbols and
+expressed in bits per pixel. A per-channel estimate would be optimistic: it would reward
+between-channel differences that Zstd cannot exploit.
+
+Evidence that this quantity tracks the real file size (int8, 100 test images; "entropy" =
+pooled order-0 entropy of the latent bytes, as computed by `evaluate.py`):
+
+| Evaluation | Pearson r (Zstd bytes vs entropy bytes) | Zstd / entropy, median | range |
 |---|---|---|---|
 | v1 | 0.71 | 0.969 | 0.29–1.00 |
 | v2 | 0.73 | 0.957 | 0.28–1.01 |
 | v3 | 0.89 | 0.989 | 0.33–1.01 |
 
-So a **per-channel entropy estimate of the noisy symbols** (a soft histogram, or a small
-learned per-channel density as in Ballé et al.'s factorized prior), expressed in bits per
-pixel, is an exact, low-variance, nearly free gradient source that tracks the real Zstd
-size within a few percent for typical images. Its blind spot is LZ matching: on flat images
-Zstd beats the entropy by up to 3×. That is acceptable for a first version and can be
-reported as a limitation. **Keep your exact `measure()`** as a logged metric during training
-(forward only: 16 compressions, ~15–20 ms per logged step) and for all reported numbers, so
-every claim about size refers to the real Zstd file. Your finite-difference estimator can
-stay in the code as an optional mode, with this probe documenting why it is not the default.
+Implementation: in `_ZstdBpp`, `forward` stays as it is (real Zstd bpp), and `backward` returns
+the gradient of the entropy estimate, rescaled to bpp, instead of the probe estimate. The
+probe estimator can remain as an option (`training.zstd_loss.gradient: entropy|finite_difference`).
 
-### 4.4 Compare full curves, not points
-- **B:** 4–5 λ values, chosen with one or two short pilot runs so that B's bpp spans roughly
-  1.0–1.5.
-- **A:** a quantization-step sweep at evaluation (frozen scales × {1, 1.5, 2, 3, 4}, which
-  needs a small `quantization.scale_multiplier` option). This gives A its own rate–distortion
-  curve.
-- B wins only if its curve lies above A's (cahier §4: smaller at equal quality or better at
-  equal size). Report BD-rate if there are enough points, plus the JPEG curve we already
-  have as context.
+### 4.3 Quantization in training (change 3)
+Additive uniform noise of one quantizer step is the standard differentiable stand-in for
+rounding. Applied identically to A and B, it keeps A a pure reconstruction-loss model (cahier
+§2) while making B pay, during training, for any latent shrinkage it is pushed toward.
 
-### 4.5 Housekeeping
-- Use `quantization.calibration_file=<frozen v3 json>` as the default in the A/B configs.
-- Merge `main` (`8996cb2`) into the feature line before adding more to `train.py`.
+### 4.4 Evaluation, without extra machinery
+- Evaluate A and B with **the same frozen quantizer**
+  (`quantization.calibration_file=results/baseline_v3/evaluation/quantization.json`), not per-model
+  recalibration.
+- **Gain criterion (cahier §4):** if a B point is both smaller and at least as good as A,
+  the gain is established directly.
+- **Only if not:** sweep the quantization step (frozen scales × a few factors) for **A and
+  B alike**, quantizing each encoded image at all steps in one evaluation pass (~5–6 min
+  per model). This compares curves rather than single points. The scheme stays the same; only
+  the step changes.
+
+### 4.5 Open risks, stated up front
+- **Not yet run.** The probe shows that the current gradient does not work. It does not show
+  that the proposed one produces a gain; a negative result remains possible and reportable (§4).
+- **Zstd's LZ matching is not modelled.** On flat images Zstd beats the entropy by up to 3×,
+  and an entropy-driven B cannot learn to create such repetitions. Mitigation: the reported
+  sizes are always real Zstd; we log real Zstd vs the estimate during B's training and report
+  how well changes in one track changes in the other.
+- **Fine-tuning headroom.** 5k steps may be too short for large changes; see 4.1.
+
+### 4.6 Cost
+
+| | Current branch | With the three changes |
+|---|---|---|
+| Gradient | cosine ≈ 0.001 with its expectation | Exact gradient of the estimate |
+| Step time | 2.1–2.8× v3 | ≈ v3 + a few % (histogram), + ~18 ms on logging steps (real Zstd) |
+| Per λ | ~95–130 min (from scratch) | ~8–10 min (fine-tune) |
+| A + 5 λ + evaluations | ~8–13 h | ~1–2 h (+ ~1 h only if the step sweep is needed) |
+
+Housekeeping: merge `main` (`8996cb2`) into the feature line before further `train.py` changes.
 
 ## 5. Decisions needed from us both
 
-1. Fine-tune from v3 (cahier protocol, ~1 h for everything) instead of training from scratch (~8–13 h)?
-2. Simulated quantization in training for both A and B, with int8 validation?
-3. An entropy estimate as the gradient source, with real Zstd as the measured and reported outcome?
-4. A's curve from a quantization-step sweep?
+1. Fine-tune A and B from the `baseline-v3` release (change 1)?
+2. Keep the real Zstd value in the forward pass and take the gradient from the whole-latent byte entropy (change 2)?
+3. Simulated quantization at the decoder input for both models (change 3)?
 
-I'm happy to implement 4.1–4.4 on top of your branch if you agree, keeping your loss as an
-option and your tests intact.
+The step sweep and the extra analyses are decided **after** the first results, only if needed.
+I'm happy to implement changes 1–3 on top of your branch, keeping your estimator as an option
+and your tests intact.
 
 ## Reproduce
 
