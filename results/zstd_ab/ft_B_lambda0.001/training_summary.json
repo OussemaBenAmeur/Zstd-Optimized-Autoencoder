@@ -1,0 +1,23 @@
+{
+  "steps": 5000,
+  "max_steps": 5000,
+  "stop_reason": "max_steps",
+  "stopped_early": false,
+  "early_stopping": {
+    "reference_psnr": 31.58276834487915,
+    "bad_checks": 0,
+    "stopped": false
+  },
+  "early_stopping_config": {
+    "enabled": false,
+    "patience": 5,
+    "min_delta": 0.01
+  },
+  "gradient_clip": 1.0,
+  "skipped_updates": 0,
+  "best_val_psnr": 31.58276834487915,
+  "best_step": 5000,
+  "best_val_ssim": 0.88799087703228,
+  "session_seconds": 514.8892953180002,
+  "run_id": "79d68706a66d4b4984f62488a2c3d007"
+}

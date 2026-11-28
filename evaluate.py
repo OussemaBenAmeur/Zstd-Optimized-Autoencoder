@@ -198,11 +198,19 @@ def main(cfg):
                     channel_counts[channel] += np.bincount(symbols[channel], minlength=256)
                 symbol_counts += np.bincount(symbols.ravel(), minlength=256)
                 branches.append(("int8", q[0].cpu().numpy(), scales.flatten().tolist(), clipped))
+                # Same scheme with a coarser step: a rate-distortion curve for any model (one pass).
+                for multiplier in cfg.quantization.step_multipliers:
+                    if multiplier == 1:
+                        continue
+                    coarse = scales * multiplier
+                    coarse_clipped = ((z / coarse).abs() > cfg.quantization.qmax).float().mean().item()
+                    branches.append((f"int8_x{multiplier:g}", quantize(z, coarse, cfg.quantization.qmax)[0].cpu().numpy(),
+                                     coarse.flatten().tolist(), coarse_clipped))
             sample = {"name": path.name, "reconstructions": {}} if len(samples) < cfg.evaluation.plot_samples else None
             image_log = []
             for branch, array, channel_scales, clipped in branches:
                 metadata = {
-                    "image_height": h, "image_width": w, "quantized": branch == "int8",
+                    "image_height": h, "image_width": w, "quantized": branch.startswith("int8"),
                     "scales": channel_scales, "checkpoint_sha256": checkpoint_sha,
                 }
                 stored = serialize(array, metadata)
@@ -251,8 +259,8 @@ def main(cfg):
                 image_log.append(f"{branch} {row['psnr_db']:.2f} dB / SSIM {row['ssim']:.4f} | "
                                  f"{len(stored) / 1024:.1f}→{len(compressed) / 1024:.1f} KiB Zstd "
                                  f"({row['bpp_after_zstd']:.3f} bpp, ×{row['zstd_size_reduction_factor']:.3f}, "
-                                 f"H0 {entropy:.2f} bit/B)" + (f" clip {100 * clipped:.3f}%" if branch == "int8" else ""))
-                if sample is not None:
+                                 f"H0 {entropy:.2f} bit/B)" + (f" clip {100 * clipped:.3f}%" if branch.startswith("int8") else ""))
+                if sample is not None and branch in ("float32", "int8"):
                     crop = min(256, h, w)
                     sample["reconstructions"][branch] = {
                         "image": to_image(center_crop(reconstruction[0], crop).unsqueeze(0)),

@@ -134,6 +134,9 @@ def validate_config(cfg):
         raise ValueError("training.quantization_noise must be true or false")
     if OmegaConf.select(cfg, "training.quantization_noise", default=False) and cfg.training.loss != "mse_zstd":
         raise ValueError("training.quantization_noise needs the frozen quantizer of training.loss=mse_zstd")
+    multipliers = OmegaConf.select(cfg, "quantization.step_multipliers", default=[1.0])
+    if not multipliers or any(isinstance(m, bool) or not isinstance(m, (int, float)) or not m > 0 for m in multipliers):
+        raise ValueError("quantization.step_multipliers must be a nonempty list of positive numbers")
     if cfg.training.loss not in ("mse", "mse_zstd"):
         raise ValueError("training.loss must be mse or mse_zstd")
     if cfg.training.loss == "mse_zstd":

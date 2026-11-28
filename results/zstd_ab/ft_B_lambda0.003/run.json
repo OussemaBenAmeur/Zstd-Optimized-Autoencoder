@@ -1,0 +1,5 @@
+{
+  "run_id": "5e577256937d476e81144f76e67caaf3",
+  "tracking_uri": "sqlite:////mnt/data/Zstd-Optimized-Autoencoder/mlflow.db",
+  "output_dir": "/mnt/data/Zstd-Optimized-Autoencoder/outputs/ft_B_lambda0.003/2026-11-28_22-24-18-401911"
+}

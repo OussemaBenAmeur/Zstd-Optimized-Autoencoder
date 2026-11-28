@@ -77,6 +77,8 @@ quantization:
   # null calibrates on whole images.
   calibration_crop_size: 256
   calibration_percentile: 99.9
+  # Extra evaluation branches int8_x<m> with step = scale * m (1 = the calibrated step only).
+  step_multipliers: [1.0]
 
 serialization:
   format_version: 1

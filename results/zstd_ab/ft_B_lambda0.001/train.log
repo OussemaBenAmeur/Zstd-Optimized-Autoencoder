@@ -1,0 +1,263 @@
+[2026-11-28 21:39:18,450][train][INFO] - Hashing dataset contents and building the split manifest…
+[2026-11-28 21:39:27,433][train][INFO] - Initialized weights from checkpoints/baseline_v3_best_step29000.pt (step 29000, sha256 c0b599727af7…); optimizer and schedule start fresh
+[2026-11-28 21:39:41,630][train][INFO] - Decoded 780 training images into RAM in 12.5s (6.07 GiB uint8)
+[2026-11-28 21:39:42,389][train][INFO] - ========================================================================================
+[2026-11-28 21:39:42,389][train][INFO] - Experiment 'ft_B_lambda0.001': Fine-tune from baseline v3 with MSE + lambda * Zstd-oriented rate (entropy gradient)
+[2026-11-28 21:39:42,389][train][INFO] - Output directory: /mnt/data/Zstd-Optimized-Autoencoder/outputs/ft_B_lambda0.001/2026-11-28_21-39-18-310014
+[2026-11-28 21:39:42,389][train][INFO] - Device: cuda (NVIDIA GeForce RTX 4060 Laptop GPU, 7.6 GiB, compute capability 8.9)
+[2026-11-28 21:39:42,390][train][INFO] - PyTorch 2.11.0+cu128 | CUDA 12.8 | cuDNN 91900 | float32 matmul precision 'highest'
+[2026-11-28 21:39:42,390][train][INFO] - Dataset 23e6a8fc4190… under /mnt/data/Zstd-Optimized-Autoencoder: 780 train / 20 validation / 100 test images
+[2026-11-28 21:39:42,390][train][INFO] - Validation images: 0042.png, 0098.png, 0143.png, 0144.png, 0224.png, 0266.png, 0289.png, 0311.png, 0367.png, 0395.png, 0415.png, 0431.png, 0489.png, 0498.png, 0517.png, 0524.png, 0598.png, 0634.png, 0774.png, 0777.png
+[2026-11-28 21:39:42,391][train][INFO] - Model: residual_ae, 128 hidden / 64 latent channels, 4 downsampling stages (factor 16)
+[2026-11-28 21:39:42,391][train][INFO] - Parameters: 4,740,172 total = 1,700,800 encoder + 3,039,372 decoder (11.59 MiB float32 decoder)
+[2026-11-28 21:39:42,391][train][INFO] - Latent for a 256² crop: 64×16×16 = 0.2500 values/pixel -> 8.00 bpp float32, 2.00 bpp int8 before Zstd
+[2026-11-28 21:39:42,391][train][INFO] - Budget: up to 5,000 steps × batch 16 = 80,000 random 256² crops (≈103 visits per training image)
+[2026-11-28 21:39:42,391][train][INFO] - Optimizer: Adam, lr 1.00e-04, linear warmup 200 steps, cosine to 1.0e-05, gradient clip 1.00, loss mse_zstd
+[2026-11-28 21:39:42,391][train][INFO] - Spike guard: skip updates with gradient norm > 100.0
+[2026-11-28 21:39:42,391][train][INFO] - Validation: every 500 steps on 20 center crops of 512²; best checkpoint by psnr; early stopping off
+[2026-11-28 21:39:42,391][train][INFO] - Data loader: 4 workers, images decoded once into RAM, horizontal flip True; logging every 100 steps
+[2026-11-28 21:39:42,391][train][INFO] - Runtime: training precision bfloat16_mixed (validation/evaluation always float32), cudnn.benchmark True, channels_last True, torch.compile True
+[2026-11-28 21:39:42,391][train][INFO] - MLflow run 79d68706a66d4b4984f62488a2c3d007 at sqlite:////mnt/data/Zstd-Optimized-Autoencoder/mlflow.db
+[2026-11-28 21:39:42,395][train][INFO] - Resolved configuration:
+experiment:
+  name: ft_B_lambda0.001
+  description: Fine-tune from baseline v3 with MSE + lambda * Zstd-oriented rate (entropy
+    gradient)
+  seed: 0
+data:
+  root: .
+  train_dirs:
+  - Datasets/DIV2K_train_HR
+  test_dir: Datasets/DIV2K_valid_HR
+  expected_train_images: 800
+  expected_test_images: 100
+  validation_images: 20
+  split_seed: 0
+  crop_size: 256
+  horizontal_flip: true
+  cache_images: true
+model:
+  name: residual_ae
+  hidden_channels: 128
+  latent_channels: 64
+  downsampling_stages: 4
+  negative_slope: 0.2
+training:
+  batch_size: 16
+  max_steps: 5000
+  optimizer: adam
+  learning_rate: 0.0001
+  scheduler: cosine
+  warmup_steps: 200
+  minimum_learning_rate: 1.0e-05
+  gradient_clip: 1.0
+  skip_update_grad_norm: 100.0
+  loss: mse_zstd
+  resume_checkpoint: null
+  init_checkpoint: checkpoints/baseline_v3_best_step29000.pt
+  quantization_noise: true
+  early_stopping:
+    enabled: false
+    patience: 5
+    min_delta: 0.01
+  zstd_loss:
+    lambda_rate: 0.001
+    calibration_file: results/baseline_v3/evaluation/quantization.json
+    qmax: 127
+    codec:
+      level: 3
+      threads: 0
+      checksum: true
+      dictionary: null
+    perturbation_symbols: 1.0
+    directions: 4
+    gradient: entropy
+validation:
+  every_steps: 500
+  crop_size: 512
+  batch_size: 1
+  checkpoint_metric: psnr
+  checkpoint_mode: max
+runtime:
+  device: auto
+  precision: bfloat16_mixed
+  cudnn_benchmark: true
+  channels_last: true
+  compile: true
+  num_workers: 4
+  cpu_threads: 4
+quantization:
+  enabled: true
+  scheme: uniform_symmetric_per_channel
+  dtype: int8
+  qmax: 127
+  calibration_file: results/baseline_v3/evaluation/quantization.json
+  calibration_images: 100
+  calibration_crop_size: null
+  calibration_percentile: 99.99
+serialization:
+  format_version: 1
+  float_dtype: float32
+  layout: CHW
+  byte_order: little
+zstd:
+  level: 3
+  threads: 0
+  checksum: true
+  dictionary: null
+evaluation:
+  checkpoint: null
+  source_run_id: null
+  split: test
+  max_images: null
+  full_resolution: true
+  padding_mode: replicate
+  image_rounding: uint8
+  png_compress_level: 6
+  save_reconstructions: true
+  save_latent_files: true
+  plot_samples: 3
+jpeg:
+  qualities:
+  - 5
+  - 10
+  - 15
+  - 20
+  - 30
+  - 40
+  - 50
+  - 60
+  - 70
+  - 80
+  - 90
+  - 95
+  subsampling: '4:2:0'
+  optimize: true
+  compare: {}
+tracking:
+  uri: sqlite:////mnt/data/Zstd-Optimized-Autoencoder/mlflow.db
+  artifact_location: null
+  experiment_name: zstd_autoencoder
+  log_every_steps: 100
+  system_metrics: true
+  plots: true
+  reconstruction_samples: 3
+[2026-11-28 21:39:42,395][train][INFO] - ========================================================================================
+[2026-11-28 21:39:42,399][train][INFO] - Loss: mse_zstd (lambda 0.001, rate gradient entropy) | quantization noise at decoder input: True
+[2026-11-28 21:39:42,418][train][INFO] - Training from step 0 to at most 5000…
+[2026-11-28 21:40:03,453][train][INFO] - [train] step 100/5000 (  2.0%) | mse 0.001001 (29.99 dB) | lr 5.00e-05 | grad mean 0.008 max 0.026 | 4.76 it/s, 76.1 crops/s | data wait  2% | GPU mem 0.10/1.50 GiB | elapsed 0:00:21 ETA 0:17:10
+[2026-11-28 21:40:03,453][train][INFO] - [rate]  step 100/5000 | entropy estimate 1.4951 bpp | real Zstd (this batch) 1.5777 bpp | loss 0.002496
+[2026-11-28 21:40:12,492][train][INFO] - [train] step 200/5000 (  4.0%) | mse 0.001074 (29.69 dB) | lr 1.00e-04 | grad mean 0.018 max 0.043 | 11.06 it/s, 177.0 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:00:30 ETA 0:07:13
+[2026-11-28 21:40:12,492][train][INFO] - [rate]  step 200/5000 | entropy estimate 1.3366 bpp | real Zstd (this batch) 1.4575 bpp | loss 0.002411
+[2026-11-28 21:40:21,629][train][INFO] - [train] step 300/5000 (  6.0%) | mse 0.001162 (29.35 dB) | lr 9.99e-05 | grad mean 0.021 max 0.067 | 10.95 it/s, 175.2 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:00:39 ETA 0:07:09
+[2026-11-28 21:40:21,629][train][INFO] - [rate]  step 300/5000 | entropy estimate 1.2238 bpp | real Zstd (this batch) 1.3176 bpp | loss 0.002386
+[2026-11-28 21:40:30,746][train][INFO] - [train] step 400/5000 (  8.0%) | mse 0.001166 (29.33 dB) | lr 9.96e-05 | grad mean 0.020 max 0.051 | 10.96 it/s, 175.4 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:00:48 ETA 0:06:59
+[2026-11-28 21:40:30,746][train][INFO] - [rate]  step 400/5000 | entropy estimate 1.1203 bpp | real Zstd (this batch) 1.2896 bpp | loss 0.002286
+[2026-11-28 21:40:47,148][train][INFO] - [train] step 500/5000 ( 10.0%) | mse 0.001183 (29.27 dB) | lr 9.91e-05 | grad mean 0.023 max 0.043 | 10.89 it/s, 174.3 crops/s | data wait  0% | GPU mem 0.10/2.18 GiB | elapsed 0:01:04 ETA 0:06:53
+[2026-11-28 21:40:47,148][train][INFO] - [rate]  step 500/5000 | entropy estimate 1.0414 bpp | real Zstd (this batch) 1.2797 bpp | loss 0.002224
+[2026-11-28 21:40:47,270][train][INFO] - [val]   step 500/5000 | PSNR 31.193 dB (Δ first) (min 23.78, max 37.22) | SSIM 0.88211 | best 31.193 dB ★ new best, saved best.pt | patience 0/5 (ref 31.193 dB) | latent std 0.056, |z| p99.9 0.484 | int8 30.929 dB / SSIM 0.8772 at 1.1537 bpp Zstd, RD loss 0.002351 | 7.2s
+[2026-11-28 21:41:00,694][train][INFO] - [train] step 600/5000 ( 12.0%) | mse 0.001203 (29.20 dB) | lr 9.85e-05 | grad mean 0.034 max 0.095 | 7.38 it/s, 118.1 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:01:18 ETA 0:09:56
+[2026-11-28 21:41:00,694][train][INFO] - [rate]  step 600/5000 | entropy estimate 0.9875 bpp | real Zstd (this batch) 1.1608 bpp | loss 0.002191
+[2026-11-28 21:41:09,820][train][INFO] - [train] step 700/5000 ( 14.0%) | mse 0.001163 (29.34 dB) | lr 9.76e-05 | grad mean 0.026 max 0.054 | 10.96 it/s, 175.3 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:01:27 ETA 0:06:32
+[2026-11-28 21:41:09,820][train][INFO] - [rate]  step 700/5000 | entropy estimate 0.9539 bpp | real Zstd (this batch) 1.1121 bpp | loss 0.002117
+[2026-11-28 21:41:18,971][train][INFO] - [train] step 800/5000 ( 16.0%) | mse 0.001191 (29.24 dB) | lr 9.66e-05 | grad mean 0.021 max 0.044 | 10.93 it/s, 174.8 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:01:36 ETA 0:06:24
+[2026-11-28 21:41:18,972][train][INFO] - [rate]  step 800/5000 | entropy estimate 0.9093 bpp | real Zstd (this batch) 1.0684 bpp | loss 0.002100
+[2026-11-28 21:41:28,133][train][INFO] - [train] step 900/5000 ( 18.0%) | mse 0.001133 (29.46 dB) | lr 9.54e-05 | grad mean 0.028 max 0.083 | 10.91 it/s, 174.6 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:01:45 ETA 0:06:15
+[2026-11-28 21:41:28,134][train][INFO] - [rate]  step 900/5000 | entropy estimate 0.8831 bpp | real Zstd (this batch) 1.1631 bpp | loss 0.002016
+[2026-11-28 21:41:38,130][train][INFO] - [train] step 1000/5000 ( 20.0%) | mse 0.001101 (29.58 dB) | lr 9.40e-05 | grad mean 0.037 max 0.104 | 10.92 it/s, 174.7 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:01:55 ETA 0:06:06
+[2026-11-28 21:41:38,130][train][INFO] - [rate]  step 1000/5000 | entropy estimate 0.8512 bpp | real Zstd (this batch) 1.0667 bpp | loss 0.001952
+[2026-11-28 21:41:38,231][train][INFO] - [val]   step 1000/5000 | PSNR 31.029 dB (Δ -0.164) (min 23.72, max 36.98) | SSIM 0.87997 | best 31.193 dB | patience 1/5 (ref 31.193 dB) | latent std 0.035, |z| p99.9 0.311 | int8 30.572 dB / SSIM 0.8722 at 1.0120 bpp Zstd, RD loss 0.002274 | 0.8s
+[2026-11-28 21:41:49,850][train][INFO] - [train] step 1100/5000 ( 22.0%) | mse 0.001173 (29.31 dB) | lr 9.24e-05 | grad mean 0.028 max 0.065 | 8.53 it/s, 136.5 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:02:07 ETA 0:07:37
+[2026-11-28 21:41:49,850][train][INFO] - [rate]  step 1100/5000 | entropy estimate 0.8472 bpp | real Zstd (this batch) 1.1121 bpp | loss 0.002020
+[2026-11-28 21:41:59,003][train][INFO] - [train] step 1200/5000 ( 24.0%) | mse 0.001118 (29.51 dB) | lr 9.07e-05 | grad mean 0.016 max 0.032 | 10.93 it/s, 174.8 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:02:16 ETA 0:05:47
+[2026-11-28 21:41:59,003][train][INFO] - [rate]  step 1200/5000 | entropy estimate 0.8188 bpp | real Zstd (this batch) 1.0523 bpp | loss 0.001937
+[2026-11-28 21:42:08,175][train][INFO] - [train] step 1300/5000 ( 26.0%) | mse 0.001149 (29.40 dB) | lr 8.88e-05 | grad mean 0.027 max 0.076 | 10.90 it/s, 174.4 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:02:25 ETA 0:05:39
+[2026-11-28 21:42:08,175][train][INFO] - [rate]  step 1300/5000 | entropy estimate 0.8106 bpp | real Zstd (this batch) 1.0495 bpp | loss 0.001960
+[2026-11-28 21:42:17,343][train][INFO] - [train] step 1400/5000 ( 28.0%) | mse 0.001148 (29.40 dB) | lr 8.68e-05 | grad mean 0.033 max 0.072 | 10.91 it/s, 174.5 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:02:34 ETA 0:05:30
+[2026-11-28 21:42:17,343][train][INFO] - [rate]  step 1400/5000 | entropy estimate 0.7993 bpp | real Zstd (this batch) 1.1176 bpp | loss 0.001947
+[2026-11-28 21:42:27,335][train][INFO] - [train] step 1500/5000 ( 30.0%) | mse 0.001173 (29.31 dB) | lr 8.47e-05 | grad mean 0.020 max 0.052 | 10.91 it/s, 174.6 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:02:44 ETA 0:05:20
+[2026-11-28 21:42:27,336][train][INFO] - [rate]  step 1500/5000 | entropy estimate 0.7850 bpp | real Zstd (this batch) 1.1118 bpp | loss 0.001958
+[2026-11-28 21:42:27,425][train][INFO] - [val]   step 1500/5000 | PSNR 31.139 dB (Δ +0.110) (min 23.79, max 37.01) | SSIM 0.88288 | best 31.193 dB | patience 2/5 (ref 31.193 dB) | latent std 0.027, |z| p99.9 0.247 | int8 30.540 dB / SSIM 0.8728 at 0.9488 bpp Zstd, RD loss 0.002205 | 0.8s
+[2026-11-28 21:42:39,031][train][INFO] - [train] step 1600/5000 ( 32.0%) | mse 0.001161 (29.35 dB) | lr 8.24e-05 | grad mean 0.045 max 0.092 | 8.55 it/s, 136.8 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:02:56 ETA 0:06:37
+[2026-11-28 21:42:39,031][train][INFO] - [rate]  step 1600/5000 | entropy estimate 0.7772 bpp | real Zstd (this batch) 1.0534 bpp | loss 0.001939
+[2026-11-28 21:42:48,194][train][INFO] - [train] step 1700/5000 ( 34.0%) | mse 0.001159 (29.36 dB) | lr 8.00e-05 | grad mean 0.025 max 0.058 | 10.91 it/s, 174.6 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:03:05 ETA 0:05:02
+[2026-11-28 21:42:48,195][train][INFO] - [rate]  step 1700/5000 | entropy estimate 0.7751 bpp | real Zstd (this batch) 1.0018 bpp | loss 0.001934
+[2026-11-28 21:42:57,373][train][INFO] - [train] step 1800/5000 ( 36.0%) | mse 0.001205 (29.19 dB) | lr 7.75e-05 | grad mean 0.023 max 0.061 | 10.90 it/s, 174.3 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:03:14 ETA 0:04:53
+[2026-11-28 21:42:57,373][train][INFO] - [rate]  step 1800/5000 | entropy estimate 0.7748 bpp | real Zstd (this batch) 1.0210 bpp | loss 0.001980
+[2026-11-28 21:43:06,564][train][INFO] - [train] step 1900/5000 ( 38.0%) | mse 0.001123 (29.50 dB) | lr 7.49e-05 | grad mean 0.025 max 0.049 | 10.88 it/s, 174.1 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:03:24 ETA 0:04:44
+[2026-11-28 21:43:06,564][train][INFO] - [rate]  step 1900/5000 | entropy estimate 0.7554 bpp | real Zstd (this batch) 0.9218 bpp | loss 0.001878
+[2026-11-28 21:43:16,580][train][INFO] - [train] step 2000/5000 ( 40.0%) | mse 0.001128 (29.48 dB) | lr 7.22e-05 | grad mean 0.026 max 0.064 | 10.88 it/s, 174.1 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:03:34 ETA 0:04:35
+[2026-11-28 21:43:16,581][train][INFO] - [rate]  step 2000/5000 | entropy estimate 0.7489 bpp | real Zstd (this batch) 0.9281 bpp | loss 0.001876
+[2026-11-28 21:43:16,668][train][INFO] - [val]   step 2000/5000 | PSNR 31.173 dB (Δ +0.035) (min 23.80, max 37.15) | SSIM 0.88090 | best 31.193 dB | patience 3/5 (ref 31.193 dB) | latent std 0.023, |z| p99.9 0.219 | int8 30.524 dB / SSIM 0.8709 at 0.9200 bpp Zstd, RD loss 0.002180 | 0.8s
+[2026-11-28 21:43:28,555][train][INFO] - [train] step 2100/5000 ( 42.0%) | mse 0.001105 (29.56 dB) | lr 6.95e-05 | grad mean 0.025 max 0.068 | 8.35 it/s, 133.6 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:03:46 ETA 0:05:47
+[2026-11-28 21:43:28,555][train][INFO] - [rate]  step 2100/5000 | entropy estimate 0.7416 bpp | real Zstd (this batch) 1.0324 bpp | loss 0.001847
+[2026-11-28 21:43:37,717][train][INFO] - [train] step 2200/5000 ( 44.0%) | mse 0.001112 (29.54 dB) | lr 6.67e-05 | grad mean 0.036 max 0.093 | 10.92 it/s, 174.7 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:03:55 ETA 0:04:16
+[2026-11-28 21:43:37,717][train][INFO] - [rate]  step 2200/5000 | entropy estimate 0.7372 bpp | real Zstd (this batch) 1.0038 bpp | loss 0.001849
+[2026-11-28 21:43:46,930][train][INFO] - [train] step 2300/5000 ( 46.0%) | mse 0.001141 (29.43 dB) | lr 6.38e-05 | grad mean 0.022 max 0.055 | 10.86 it/s, 173.8 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:04:04 ETA 0:04:08
+[2026-11-28 21:43:46,930][train][INFO] - [rate]  step 2300/5000 | entropy estimate 0.7408 bpp | real Zstd (this batch) 0.8807 bpp | loss 0.001882
+[2026-11-28 21:43:56,102][train][INFO] - [train] step 2400/5000 ( 48.0%) | mse 0.001128 (29.48 dB) | lr 6.09e-05 | grad mean 0.025 max 0.084 | 10.89 it/s, 174.3 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:04:13 ETA 0:03:58
+[2026-11-28 21:43:56,102][train][INFO] - [rate]  step 2400/5000 | entropy estimate 0.7297 bpp | real Zstd (this batch) 0.8794 bpp | loss 0.001857
+[2026-11-28 21:44:06,122][train][INFO] - [train] step 2500/5000 ( 50.0%) | mse 0.001128 (29.48 dB) | lr 5.80e-05 | grad mean 0.032 max 0.079 | 10.88 it/s, 174.1 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:04:23 ETA 0:03:49
+[2026-11-28 21:44:06,122][train][INFO] - [rate]  step 2500/5000 | entropy estimate 0.7262 bpp | real Zstd (this batch) 1.0158 bpp | loss 0.001854
+[2026-11-28 21:44:06,293][train][INFO] - [val]   step 2500/5000 | PSNR 31.347 dB (Δ +0.173) (min 23.83, max 37.28) | SSIM 0.88386 | best 31.347 dB ★ new best, saved best.pt | patience 0/5 (ref 31.347 dB) | latent std 0.021, |z| p99.9 0.202 | int8 30.646 dB / SSIM 0.8734 at 0.9041 bpp Zstd, RD loss 0.002135 | 0.8s
+[2026-11-28 21:44:19,168][train][INFO] - [train] step 2600/5000 ( 52.0%) | mse 0.001185 (29.26 dB) | lr 5.50e-05 | grad mean 0.031 max 0.090 | 7.67 it/s, 122.7 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:04:36 ETA 0:05:13
+[2026-11-28 21:44:19,168][train][INFO] - [rate]  step 2600/5000 | entropy estimate 0.7302 bpp | real Zstd (this batch) 1.0605 bpp | loss 0.001915
+[2026-11-28 21:44:28,335][train][INFO] - [train] step 2700/5000 ( 54.0%) | mse 0.001096 (29.60 dB) | lr 5.21e-05 | grad mean 0.024 max 0.053 | 10.90 it/s, 174.4 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:04:45 ETA 0:03:30
+[2026-11-28 21:44:28,335][train][INFO] - [rate]  step 2700/5000 | entropy estimate 0.7204 bpp | real Zstd (this batch) 0.9609 bpp | loss 0.001817
+[2026-11-28 21:44:37,518][train][INFO] - [train] step 2800/5000 ( 56.0%) | mse 0.001127 (29.48 dB) | lr 4.91e-05 | grad mean 0.024 max 0.050 | 10.89 it/s, 174.2 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:04:55 ETA 0:03:22
+[2026-11-28 21:44:37,518][train][INFO] - [rate]  step 2800/5000 | entropy estimate 0.7187 bpp | real Zstd (this batch) 0.9299 bpp | loss 0.001846
+[2026-11-28 21:44:46,701][train][INFO] - [train] step 2900/5000 ( 58.0%) | mse 0.001143 (29.42 dB) | lr 4.62e-05 | grad mean 0.018 max 0.046 | 10.89 it/s, 174.2 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:05:04 ETA 0:03:12
+[2026-11-28 21:44:46,701][train][INFO] - [rate]  step 2900/5000 | entropy estimate 0.7183 bpp | real Zstd (this batch) 0.9685 bpp | loss 0.001861
+[2026-11-28 21:44:56,706][train][INFO] - [train] step 3000/5000 ( 60.0%) | mse 0.001140 (29.43 dB) | lr 4.34e-05 | grad mean 0.018 max 0.048 | 10.90 it/s, 174.4 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:05:14 ETA 0:03:03
+[2026-11-28 21:44:56,706][train][INFO] - [rate]  step 3000/5000 | entropy estimate 0.7160 bpp | real Zstd (this batch) 0.8121 bpp | loss 0.001856
+[2026-11-28 21:44:56,871][train][INFO] - [val]   step 3000/5000 | PSNR 31.371 dB (Δ +0.024) (min 23.85, max 37.25) | SSIM 0.88525 | best 31.371 dB ★ new best, saved best.pt | patience 0/5 (ref 31.371 dB) | latent std 0.020, |z| p99.9 0.195 | int8 30.621 dB / SSIM 0.8741 at 0.8914 bpp Zstd, RD loss 0.002124 | 0.8s
+[2026-11-28 21:45:08,476][train][INFO] - [train] step 3100/5000 ( 62.0%) | mse 0.001169 (29.32 dB) | lr 4.05e-05 | grad mean 0.032 max 0.079 | 8.50 it/s, 135.9 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:05:26 ETA 0:03:43
+[2026-11-28 21:45:08,476][train][INFO] - [rate]  step 3100/5000 | entropy estimate 0.7126 bpp | real Zstd (this batch) 0.9384 bpp | loss 0.001882
+[2026-11-28 21:45:17,679][train][INFO] - [train] step 3200/5000 ( 64.0%) | mse 0.001137 (29.44 dB) | lr 3.78e-05 | grad mean 0.016 max 0.033 | 10.87 it/s, 174.0 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:05:35 ETA 0:02:45
+[2026-11-28 21:45:17,679][train][INFO] - [rate]  step 3200/5000 | entropy estimate 0.7059 bpp | real Zstd (this batch) 0.9249 bpp | loss 0.001843
+[2026-11-28 21:45:26,851][train][INFO] - [train] step 3300/5000 ( 66.0%) | mse 0.001138 (29.44 dB) | lr 3.51e-05 | grad mean 0.020 max 0.047 | 10.90 it/s, 174.3 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:05:44 ETA 0:02:36
+[2026-11-28 21:45:26,851][train][INFO] - [rate]  step 3300/5000 | entropy estimate 0.7045 bpp | real Zstd (this batch) 1.0173 bpp | loss 0.001842
+[2026-11-28 21:45:36,028][train][INFO] - [train] step 3400/5000 ( 68.0%) | mse 0.001108 (29.56 dB) | lr 3.25e-05 | grad mean 0.018 max 0.038 | 10.90 it/s, 174.3 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:05:53 ETA 0:02:26
+[2026-11-28 21:45:36,028][train][INFO] - [rate]  step 3400/5000 | entropy estimate 0.7044 bpp | real Zstd (this batch) 0.8806 bpp | loss 0.001812
+[2026-11-28 21:45:46,037][train][INFO] - [train] step 3500/5000 ( 70.0%) | mse 0.001170 (29.32 dB) | lr 3.00e-05 | grad mean 0.021 max 0.053 | 10.90 it/s, 174.3 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:06:03 ETA 0:02:17
+[2026-11-28 21:45:46,037][train][INFO] - [rate]  step 3500/5000 | entropy estimate 0.7061 bpp | real Zstd (this batch) 0.9568 bpp | loss 0.001876
+[2026-11-28 21:45:46,209][train][INFO] - [val]   step 3500/5000 | PSNR 31.483 dB (Δ +0.112) (min 23.90, max 37.48) | SSIM 0.88593 | best 31.483 dB ★ new best, saved best.pt | patience 0/5 (ref 31.483 dB) | latent std 0.019, |z| p99.9 0.188 | int8 30.701 dB / SSIM 0.8747 at 0.8827 bpp Zstd, RD loss 0.002102 | 0.8s
+[2026-11-28 21:45:58,121][train][INFO] - [train] step 3600/5000 ( 72.0%) | mse 0.001158 (29.36 dB) | lr 2.76e-05 | grad mean 0.015 max 0.029 | 8.28 it/s, 132.4 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:06:15 ETA 0:02:49
+[2026-11-28 21:45:58,121][train][INFO] - [rate]  step 3600/5000 | entropy estimate 0.7086 bpp | real Zstd (this batch) 0.8775 bpp | loss 0.001866
+[2026-11-28 21:46:07,292][train][INFO] - [train] step 3700/5000 ( 74.0%) | mse 0.001096 (29.60 dB) | lr 2.53e-05 | grad mean 0.015 max 0.038 | 10.90 it/s, 174.4 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:06:24 ETA 0:01:59
+[2026-11-28 21:46:07,293][train][INFO] - [rate]  step 3700/5000 | entropy estimate 0.6977 bpp | real Zstd (this batch) 0.8631 bpp | loss 0.001794
+[2026-11-28 21:46:16,474][train][INFO] - [train] step 3800/5000 ( 76.0%) | mse 0.001091 (29.62 dB) | lr 2.32e-05 | grad mean 0.019 max 0.049 | 10.89 it/s, 174.2 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:06:34 ETA 0:01:50
+[2026-11-28 21:46:16,475][train][INFO] - [rate]  step 3800/5000 | entropy estimate 0.6951 bpp | real Zstd (this batch) 1.0296 bpp | loss 0.001786
+[2026-11-28 21:46:25,695][train][INFO] - [train] step 3900/5000 ( 78.0%) | mse 0.001108 (29.55 dB) | lr 2.12e-05 | grad mean 0.016 max 0.045 | 10.85 it/s, 173.6 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:06:43 ETA 0:01:41
+[2026-11-28 21:46:25,696][train][INFO] - [rate]  step 3900/5000 | entropy estimate 0.6972 bpp | real Zstd (this batch) 0.9413 bpp | loss 0.001805
+[2026-11-28 21:46:35,752][train][INFO] - [train] step 4000/5000 ( 80.0%) | mse 0.001087 (29.64 dB) | lr 1.93e-05 | grad mean 0.014 max 0.036 | 10.84 it/s, 173.4 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:06:53 ETA 0:01:32
+[2026-11-28 21:46:35,752][train][INFO] - [rate]  step 4000/5000 | entropy estimate 0.6910 bpp | real Zstd (this batch) 0.9646 bpp | loss 0.001778
+[2026-11-28 21:46:35,937][train][INFO] - [val]   step 4000/5000 | PSNR 31.552 dB (Δ +0.069) (min 23.91, max 37.57) | SSIM 0.88729 | best 31.552 dB ★ new best, saved best.pt | patience 0/5 (ref 31.552 dB) | latent std 0.019, |z| p99.9 0.187 | int8 30.736 dB / SSIM 0.8753 at 0.8752 bpp Zstd, RD loss 0.002087 | 0.8s
+[2026-11-28 21:46:47,668][train][INFO] - [train] step 4100/5000 ( 82.0%) | mse 0.001118 (29.51 dB) | lr 1.76e-05 | grad mean 0.015 max 0.048 | 8.39 it/s, 134.3 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:07:05 ETA 0:01:47
+[2026-11-28 21:46:47,668][train][INFO] - [rate]  step 4100/5000 | entropy estimate 0.6941 bpp | real Zstd (this batch) 0.8877 bpp | loss 0.001813
+[2026-11-28 21:46:56,818][train][INFO] - [train] step 4200/5000 ( 84.0%) | mse 0.001147 (29.41 dB) | lr 1.60e-05 | grad mean 0.013 max 0.030 | 10.92 it/s, 174.7 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:07:14 ETA 0:01:13
+[2026-11-28 21:46:56,819][train][INFO] - [rate]  step 4200/5000 | entropy estimate 0.6944 bpp | real Zstd (this batch) 0.9014 bpp | loss 0.001841
+[2026-11-28 21:47:06,038][train][INFO] - [train] step 4300/5000 ( 86.0%) | mse 0.001022 (29.91 dB) | lr 1.46e-05 | grad mean 0.012 max 0.024 | 10.85 it/s, 173.7 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:07:23 ETA 0:01:04
+[2026-11-28 21:47:06,038][train][INFO] - [rate]  step 4300/5000 | entropy estimate 0.6823 bpp | real Zstd (this batch) 0.9951 bpp | loss 0.001704
+[2026-11-28 21:47:15,241][train][INFO] - [train] step 4400/5000 ( 88.0%) | mse 0.001064 (29.73 dB) | lr 1.34e-05 | grad mean 0.013 max 0.027 | 10.86 it/s, 173.8 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:07:32 ETA 0:00:55
+[2026-11-28 21:47:15,241][train][INFO] - [rate]  step 4400/5000 | entropy estimate 0.6888 bpp | real Zstd (this batch) 0.9512 bpp | loss 0.001753
+[2026-11-28 21:47:25,268][train][INFO] - [train] step 4500/5000 ( 90.0%) | mse 0.001202 (29.20 dB) | lr 1.24e-05 | grad mean 0.011 max 0.024 | 10.90 it/s, 174.4 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:07:42 ETA 0:00:45
+[2026-11-28 21:47:25,269][train][INFO] - [rate]  step 4500/5000 | entropy estimate 0.6990 bpp | real Zstd (this batch) 0.9353 bpp | loss 0.001902
+[2026-11-28 21:47:25,371][train][INFO] - [val]   step 4500/5000 | PSNR 31.545 dB (Δ -0.007) (min 23.92, max 37.58) | SSIM 0.88717 | best 31.552 dB | patience 1/5 (ref 31.552 dB) | latent std 0.019, |z| p99.9 0.186 | int8 30.722 dB / SSIM 0.8754 at 0.8727 bpp Zstd, RD loss 0.002086 | 0.8s
+[2026-11-28 21:47:36,988][train][INFO] - [train] step 4600/5000 ( 92.0%) | mse 0.001141 (29.43 dB) | lr 1.15e-05 | grad mean 0.013 max 0.032 | 8.51 it/s, 136.2 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:07:54 ETA 0:00:46
+[2026-11-28 21:47:36,988][train][INFO] - [rate]  step 4600/5000 | entropy estimate 0.6915 bpp | real Zstd (this batch) 0.8745 bpp | loss 0.001833
+[2026-11-28 21:47:46,170][train][INFO] - [train] step 4700/5000 ( 94.0%) | mse 0.001135 (29.45 dB) | lr 1.09e-05 | grad mean 0.014 max 0.027 | 10.89 it/s, 174.3 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:08:03 ETA 0:00:27
+[2026-11-28 21:47:46,170][train][INFO] - [rate]  step 4700/5000 | entropy estimate 0.6909 bpp | real Zstd (this batch) 1.0076 bpp | loss 0.001825
+[2026-11-28 21:47:55,357][train][INFO] - [train] step 4800/5000 ( 96.0%) | mse 0.001074 (29.69 dB) | lr 1.04e-05 | grad mean 0.011 max 0.024 | 10.88 it/s, 174.1 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:08:12 ETA 0:00:18
+[2026-11-28 21:47:55,357][train][INFO] - [rate]  step 4800/5000 | entropy estimate 0.6855 bpp | real Zstd (this batch) 1.0704 bpp | loss 0.001759
+[2026-11-28 21:48:04,554][train][INFO] - [train] step 4900/5000 ( 98.0%) | mse 0.001109 (29.55 dB) | lr 1.01e-05 | grad mean 0.014 max 0.029 | 10.87 it/s, 174.0 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:08:22 ETA 0:00:09
+[2026-11-28 21:48:04,554][train][INFO] - [rate]  step 4900/5000 | entropy estimate 0.6907 bpp | real Zstd (this batch) 0.9981 bpp | loss 0.001799
+[2026-11-28 21:48:14,567][train][INFO] - [train] step 5000/5000 (100.0%) | mse 0.001176 (29.30 dB) | lr 1.00e-05 | grad mean 0.013 max 0.029 | 10.89 it/s, 174.2 crops/s | data wait  0% | GPU mem 0.10/0.89 GiB | elapsed 0:08:32 ETA 0:00:00
+[2026-11-28 21:48:14,568][train][INFO] - [rate]  step 5000/5000 | entropy estimate 0.6931 bpp | real Zstd (this batch) 1.0277 bpp | loss 0.001869
+[2026-11-28 21:48:14,740][train][INFO] - [val]   step 5000/5000 | PSNR 31.583 dB (Δ +0.038) (min 23.92, max 37.63) | SSIM 0.88799 | best 31.583 dB ★ new best, saved best.pt | patience 0/5 (ref 31.583 dB) | latent std 0.018, |z| p99.9 0.185 | int8 30.751 dB / SSIM 0.8762 at 0.8724 bpp Zstd, RD loss 0.002079 | 0.8s
+[2026-11-28 21:48:18,171][train][INFO] - ========================================================================================
+[2026-11-28 21:48:18,171][train][INFO] - Finished: 5000/5000 steps, stop reason 'max_steps', session time 0:08:35
+[2026-11-28 21:48:18,171][train][INFO] - Best validation: 31.583 dB PSNR, SSIM 0.88799 at step 5000 -> /mnt/data/Zstd-Optimized-Autoencoder/outputs/ft_B_lambda0.001/2026-11-28_21-39-18-310014/best.pt
+[2026-11-28 21:48:18,171][train][INFO] - Plots: /mnt/data/Zstd-Optimized-Autoencoder/outputs/ft_B_lambda0.001/2026-11-28_21-39-18-310014/plots
+[2026-11-28 21:48:18,171][train][INFO] - Next: python evaluate.py evaluation.checkpoint=/mnt/data/Zstd-Optimized-Autoencoder/outputs/ft_B_lambda0.001/2026-11-28_21-39-18-310014/best.pt
+[2026-11-28 21:48:18,171][train][INFO] - ========================================================================================

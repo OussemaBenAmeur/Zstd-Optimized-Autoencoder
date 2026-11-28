@@ -1,0 +1,253 @@
+{
+  "reference": "A_lambda0",
+  "curves": {
+    "A_lambda0": [
+      {
+        "branch": "int8_x32",
+        "step_multiplier": 32.0,
+        "bpp": 0.43499345050745164,
+        "psnr": 25.562868537902833,
+        "ssim": 0.6890985783934593
+      },
+      {
+        "branch": "int8_x16",
+        "step_multiplier": 16.0,
+        "bpp": 0.6493637313314066,
+        "psnr": 29.587284240722656,
+        "ssim": 0.8375596952438354
+      },
+      {
+        "branch": "int8_x8",
+        "step_multiplier": 8.0,
+        "bpp": 0.8686942721710622,
+        "psnr": 31.86611036300659,
+        "ssim": 0.8955218189954758
+      },
+      {
+        "branch": "int8_x4",
+        "step_multiplier": 4.0,
+        "bpp": 1.0757159433442087,
+        "psnr": 32.79079063415527,
+        "ssim": 0.9125366240739823
+      },
+      {
+        "branch": "int8_x2",
+        "step_multiplier": 2.0,
+        "bpp": 1.3118821226789654,
+        "psnr": 33.08574396133423,
+        "ssim": 0.9168427276611328
+      },
+      {
+        "branch": "int8",
+        "step_multiplier": 1.0,
+        "bpp": 1.5698724471511543,
+        "psnr": 33.09100959777832,
+        "ssim": 0.9176206248998642
+      }
+    ],
+    "B_lambda0.0003": [
+      {
+        "branch": "int8_x2",
+        "step_multiplier": 2.0,
+        "bpp": 0.7767264727610528,
+        "psnr": 31.893033714294432,
+        "ssim": 0.8993738061189651
+      },
+      {
+        "branch": "int8",
+        "step_multiplier": 1.0,
+        "bpp": 0.9826738691331813,
+        "psnr": 32.760148487091065,
+        "ssim": 0.9113683986663819
+      }
+    ],
+    "B_lambda0.001": [
+      {
+        "branch": "int8_x32",
+        "step_multiplier": 32.0,
+        "bpp": 0.004746674883867141,
+        "psnr": 11.085828142166138,
+        "ssim": 0.396447117254138
+      },
+      {
+        "branch": "int8_x16",
+        "step_multiplier": 16.0,
+        "bpp": 0.025203073774770823,
+        "psnr": 14.34056589126587,
+        "ssim": 0.42240760147571565
+      },
+      {
+        "branch": "int8_x8",
+        "step_multiplier": 8.0,
+        "bpp": 0.13644873025628523,
+        "psnr": 20.22612897872925,
+        "ssim": 0.5922431111335754
+      },
+      {
+        "branch": "int8_x4",
+        "step_multiplier": 4.0,
+        "bpp": 0.32356759127103046,
+        "psnr": 25.48893430709839,
+        "ssim": 0.7559744849801063
+      },
+      {
+        "branch": "int8_x2",
+        "step_multiplier": 2.0,
+        "bpp": 0.523083109420264,
+        "psnr": 29.6463618850708,
+        "ssim": 0.8607412159442902
+      },
+      {
+        "branch": "int8",
+        "step_multiplier": 1.0,
+        "bpp": 0.7352421111207054,
+        "psnr": 31.8153830909729,
+        "ssim": 0.8980478566884994
+      }
+    ],
+    "B_lambda0.003": [
+      {
+        "branch": "int8_x2",
+        "step_multiplier": 2.0,
+        "bpp": 0.36649586064169787,
+        "psnr": 26.661637001037597,
+        "ssim": 0.7822037315368653
+      },
+      {
+        "branch": "int8",
+        "step_multiplier": 1.0,
+        "bpp": 0.5998654264111885,
+        "psnr": 30.03896947860718,
+        "ssim": 0.8660025876760483
+      }
+    ]
+  },
+  "comparisons": {
+    "B_lambda0.0003": [
+      {
+        "branch": "int8_x2",
+        "step_multiplier": 2.0,
+        "bpp": 0.7767264727610528,
+        "psnr": 31.893033714294432,
+        "ssim": 0.8993738061189651,
+        "reference_psnr_at_same_bpp": 30.98979078198049,
+        "psnr_gain_db": 0.9032429323139439,
+        "reference_ssim_at_same_bpp": 0.8732325607213459,
+        "reference_bpp_at_same_psnr": 0.8741175730567541,
+        "bits_saved_at_same_psnr": 0.1114164767962833
+      },
+      {
+        "branch": "int8",
+        "step_multiplier": 1.0,
+        "bpp": 0.9826738691331813,
+        "psnr": 32.760148487091065,
+        "ssim": 0.9113683986663819,
+        "reference_psnr_at_same_bpp": 32.39944335410986,
+        "psnr_gain_db": 0.3607051329812023,
+        "reference_ssim_at_same_bpp": 0.9053355429049155,
+        "reference_bpp_at_same_psnr": 1.0681232638638627,
+        "bits_saved_at_same_psnr": 0.07999956336647329
+      }
+    ],
+    "B_lambda0.001": [
+      {
+        "branch": "int8_x32",
+        "step_multiplier": 32.0,
+        "bpp": 0.004746674883867141,
+        "psnr": 11.085828142166138,
+        "ssim": 0.396447117254138,
+        "reference_psnr_at_same_bpp": null,
+        "psnr_gain_db": null,
+        "reference_ssim_at_same_bpp": null,
+        "reference_bpp_at_same_psnr": null,
+        "bits_saved_at_same_psnr": null
+      },
+      {
+        "branch": "int8_x16",
+        "step_multiplier": 16.0,
+        "bpp": 0.025203073774770823,
+        "psnr": 14.34056589126587,
+        "ssim": 0.42240760147571565,
+        "reference_psnr_at_same_bpp": null,
+        "psnr_gain_db": null,
+        "reference_ssim_at_same_bpp": null,
+        "reference_bpp_at_same_psnr": null,
+        "bits_saved_at_same_psnr": null
+      },
+      {
+        "branch": "int8_x8",
+        "step_multiplier": 8.0,
+        "bpp": 0.13644873025628523,
+        "psnr": 20.22612897872925,
+        "ssim": 0.5922431111335754,
+        "reference_psnr_at_same_bpp": null,
+        "psnr_gain_db": null,
+        "reference_ssim_at_same_bpp": null,
+        "reference_bpp_at_same_psnr": null,
+        "bits_saved_at_same_psnr": null
+      },
+      {
+        "branch": "int8_x4",
+        "step_multiplier": 4.0,
+        "bpp": 0.32356759127103046,
+        "psnr": 25.48893430709839,
+        "ssim": 0.7559744849801063,
+        "reference_psnr_at_same_bpp": null,
+        "psnr_gain_db": null,
+        "reference_ssim_at_same_bpp": null,
+        "reference_bpp_at_same_psnr": null,
+        "bits_saved_at_same_psnr": null
+      },
+      {
+        "branch": "int8_x2",
+        "step_multiplier": 2.0,
+        "bpp": 0.523083109420264,
+        "psnr": 29.6463618850708,
+        "ssim": 0.8607412159442902,
+        "reference_psnr_at_same_bpp": 27.415152919966168,
+        "psnr_gain_db": 2.2312089651046314,
+        "reference_ssim_at_same_bpp": 0.7574295432818405,
+        "reference_bpp_at_same_psnr": 0.6542810636731367,
+        "bits_saved_at_same_psnr": 0.2005223160767129
+      },
+      {
+        "branch": "int8",
+        "step_multiplier": 1.0,
+        "bpp": 0.7352421111207054,
+        "psnr": 31.8153830909729,
+        "ssim": 0.8980478566884994,
+        "reference_psnr_at_same_bpp": 30.559956071158304,
+        "psnr_gain_db": 1.2554270198145971,
+        "reference_ssim_at_same_bpp": 0.8622996806486635,
+        "reference_bpp_at_same_psnr": 0.8630853194058309,
+        "bits_saved_at_same_psnr": 0.1481234883859871
+      }
+    ],
+    "B_lambda0.003": [
+      {
+        "branch": "int8_x2",
+        "step_multiplier": 2.0,
+        "bpp": 0.36649586064169787,
+        "psnr": 26.661637001037597,
+        "ssim": 0.7822037315368653,
+        "reference_psnr_at_same_bpp": null,
+        "psnr_gain_db": null,
+        "reference_ssim_at_same_bpp": null,
+        "reference_bpp_at_same_psnr": 0.4852780191328701,
+        "bits_saved_at_same_psnr": 0.244771355404518
+      },
+      {
+        "branch": "int8",
+        "step_multiplier": 1.0,
+        "bpp": 0.5998654264111885,
+        "psnr": 30.03896947860718,
+        "ssim": 0.8660025876760483,
+        "reference_psnr_at_same_bpp": 28.79088600842723,
+        "psnr_gain_db": 1.2480834701799495,
+        "reference_ssim_at_same_bpp": 0.808180481028614,
+        "reference_bpp_at_same_psnr": 0.687919383691361,
+        "bits_saved_at_same_psnr": 0.1280004014535494
+      }
+    ]
+  }
+}
