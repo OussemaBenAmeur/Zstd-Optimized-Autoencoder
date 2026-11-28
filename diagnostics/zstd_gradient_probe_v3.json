@@ -1,0 +1,73 @@
+{
+  "checkpoint_step": 29000,
+  "latent_values_per_image": 16384,
+  "settings": {
+    "checkpoint": "best.pt",
+    "calibration": "results/baseline_v3/evaluation/quantization.json",
+    "data_root": ".",
+    "lambda_rate": 0.001,
+    "directions": 4,
+    "perturbation_symbols": 1.0,
+    "reference_directions": 2000,
+    "images": 4,
+    "batch_size": 16,
+    "crop_size": 256,
+    "trials": 30,
+    "seed": 0,
+    "device": "cuda",
+    "output": "diagnostics/zstd_gradient_probe_v3.json"
+  },
+  "images": [
+    {
+      "rate_bpp": 1.810791015625,
+      "reference_repeatability_cosine": 0.022097352892160416,
+      "configured_vs_reference_cosine": 0.00016137337079271674,
+      "configured_vs_configured_cosine": 0.0010942928011304345,
+      "reference_vs_latent_cosine": 0.009166715666651726,
+      "reference_vs_sign_cosine": 0.027752673253417015
+    },
+    {
+      "rate_bpp": 1.938232421875,
+      "reference_repeatability_cosine": 0.03135189414024353,
+      "configured_vs_reference_cosine": 0.0032884074258618056,
+      "configured_vs_configured_cosine": 0.00012724341198416618,
+      "reference_vs_latent_cosine": 0.10178111493587494,
+      "reference_vs_sign_cosine": 0.12768793106079102
+    },
+    {
+      "rate_bpp": 1.9013671875,
+      "reference_repeatability_cosine": 0.028082245960831642,
+      "configured_vs_reference_cosine": 0.0021270181828488906,
+      "configured_vs_configured_cosine": 0.000661075075060643,
+      "reference_vs_latent_cosine": 0.11731582134962082,
+      "reference_vs_sign_cosine": 0.11087262630462646
+    },
+    {
+      "rate_bpp": 1.848876953125,
+      "reference_repeatability_cosine": 0.005014050751924515,
+      "configured_vs_reference_cosine": -0.000370902040352424,
+      "configured_vs_configured_cosine": -0.00020380051212449526,
+      "reference_vs_latent_cosine": 0.012995891273021698,
+      "reference_vs_sign_cosine": 0.03646153584122658
+    }
+  ],
+  "encoder": {
+    "mse_gradient_norm": 0.0038937018252909184,
+    "lambda_rate_gradient_norm": 0.0704905092716217,
+    "rate_to_mse_norm_ratio": 18.103725563617086,
+    "rate_gradient_repeatability_cosine": [
+      -0.10955630987882614,
+      -0.07305961847305298
+    ],
+    "rate_vs_mse_gradient_cosine": -0.02815178595483303,
+    "rate_term_seconds_per_batch": 0.16720719899967662
+  },
+  "image_mean": {
+    "rate_bpp": 1.87481689453125,
+    "reference_repeatability_cosine": 0.021636385936290026,
+    "configured_vs_reference_cosine": 0.0013014742347877471,
+    "configured_vs_configured_cosine": 0.00041970269401268715,
+    "reference_vs_latent_cosine": 0.060314885806292295,
+    "reference_vs_sign_cosine": 0.07569369161501527
+  }
+}
