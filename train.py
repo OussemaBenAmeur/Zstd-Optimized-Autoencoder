@@ -18,10 +18,10 @@ from torch.utils.data import DataLoader
 
 from zae.data import TrainingCrops, center_crop, decode_all, load_rgb, manifest, split_paths
 from zae.early_stopping import EarlyStopping
-from zae.losses import ZstdSizeLoss
+from zae.losses import ZstdSizeLoss, entropy_bpp
 from zae.metrics import encode_padded, psnr, round_rgb, ssim
 from zae.model import AutoEncoder
-from zae.tracking import (choose_device, log_context, seed_everything,
+from zae.tracking import (choose_device, log_context, seed_everything, sha256,
                           setup_tracking, validate_config, write_json)
 
 log = logging.getLogger("train")
@@ -37,9 +37,11 @@ def learning_rate(step, cfg):
 
 
 @torch.inference_mode()
-def validate(model, images, batch_size, device):
+def validate(model, images, batch_size, device, quantized=None):
+    """quantized: optional (size_loss, lambda_rate) to also measure the stored int8 + Zstd path."""
     model.eval()
     psnrs, ssims, latents = [], [], []
+    q_psnrs, q_ssims, q_mses, q_bpps = [], [], [], []
     for start in range(0, len(images), batch_size):
         x = torch.stack(images[start:start + batch_size]).to(device)
         h, w = x.shape[-2:]
@@ -48,12 +50,26 @@ def validate(model, images, batch_size, device):
         psnrs.extend(psnr(reconstruction, x).tolist())
         ssims.extend(ssim(reconstruction, x).tolist())
         latents.append(z.flatten().float().cpu())
+        if quantized is not None:
+            size_loss = quantized[0]
+            step = size_loss.scales.to(device)
+            symbols = (z.float() / step).round().clamp(-size_loss.qmax, size_loss.qmax)
+            q_reconstruction = round_rgb(model.decode(symbols * step)[..., :h, :w])
+            q_psnrs.extend(psnr(q_reconstruction, x).tolist())
+            q_ssims.extend(ssim(q_reconstruction, x).tolist())
+            q_mses.extend((q_reconstruction - x).square().flatten(1).mean(1).tolist())
+            q_bpps.extend(size_loss.measure(z.float().cpu() / size_loss.scales, h, w).tolist())
     model.train()
     z = torch.cat(latents)
     magnitude = z.abs()
     # Latent scale matters for the later quantization/Zstd study, so it is tracked from the start.
     sample = magnitude if magnitude.numel() <= 16_000_000 else magnitude[::magnitude.numel() // 16_000_000 + 1]
-    return {"val_psnr": sum(psnrs) / len(psnrs), "val_ssim": sum(ssims) / len(ssims),
+    record = {}
+    if quantized is not None:
+        record = {"val_psnr_int8": sum(q_psnrs) / len(q_psnrs), "val_ssim_int8": sum(q_ssims) / len(q_ssims),
+                  "val_zstd_bpp": sum(q_bpps) / len(q_bpps),
+                  "val_rd_loss": sum(q_mses) / len(q_mses) + quantized[1] * sum(q_bpps) / len(q_bpps)}
+    return {**record, "val_psnr": sum(psnrs) / len(psnrs), "val_ssim": sum(ssims) / len(ssims),
             "val_psnr_min": min(psnrs), "val_psnr_max": max(psnrs),
             "val_psnr_std": float(np.std(psnrs)), "val_ssim_min": min(ssims),
             "latent_mean": z.mean().item(), "latent_std": z.std().item(),
@@ -222,9 +238,30 @@ def main(cfg):
     log.info("Hashing dataset contents and building the split manifest…")
     data_manifest = manifest(cfg)
     model = AutoEncoder(**OmegaConf.to_container(cfg.model)).to(device, memory_format=memory_format)
-    # The compiled wrapper shares parameters with `model`; validation and checkpoints use `model`.
-    train_model = torch.compile(model) if cfg.runtime.compile else model
     size_loss = ZstdSizeLoss.from_config(cfg, data_manifest) if cfg.training.loss == "mse_zstd" else None
+    rate_gradient = OmegaConf.select(cfg, "training.zstd_loss.gradient", default="finite_difference")
+    noise = cfg.training.quantization_noise
+    step_size = size_loss.scales.to(device) if size_loss is not None else None
+
+    def forward_train(x):
+        """Encoder, optional additive-uniform quantization noise (one frozen step), decoder."""
+        z = model.encode(x)
+        decoder_input = z.float() + (torch.rand_like(z, dtype=torch.float32) - 0.5) * step_size if noise else z
+        return model.decode(decoder_input), z, decoder_input
+
+    # The compiled wrapper shares parameters with `model`; validation and checkpoints use `model`.
+    train_model = torch.compile(forward_train) if cfg.runtime.compile else forward_train
+    init_sha = None
+    if cfg.training.init_checkpoint and not cfg.training.resume_checkpoint:
+        initial = torch.load(cfg.training.init_checkpoint, map_location="cpu", weights_only=False)
+        if initial["model_config"] != OmegaConf.to_container(cfg.model):
+            raise ValueError("init_checkpoint architecture differs from the configured model")
+        if initial["manifest"] != data_manifest:
+            raise ValueError("init_checkpoint was trained on a different dataset or split")
+        model.load_state_dict(initial["model"])
+        init_sha = sha256(cfg.training.init_checkpoint)
+        log.info("Initialized weights from %s (step %d, sha256 %s…); optimizer and schedule start fresh",
+                 cfg.training.init_checkpoint, initial["step"], init_sha[:12])
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg.training.learning_rate)
     early_stopping = EarlyStopping(**OmegaConf.to_container(cfg.training.early_stopping))
     start, best, history, checkpoint, performance = 0, -float("inf"), [], None, []
@@ -272,6 +309,11 @@ def main(cfg):
     with mlflow.start_run(**run_args, log_system_metrics=cfg.tracking.system_metrics):
         log_context(cfg, out, data_manifest, "training", device)
         describe_run(cfg, out, device, model, data_manifest, start, checkpoint)
+        if init_sha:
+            mlflow.set_tags({"init_checkpoint_sha256": init_sha})
+        log.info("Loss: %s%s | quantization noise at decoder input: %s", cfg.training.loss,
+                 f" (lambda {cfg.training.zstd_loss.lambda_rate}, rate gradient {rate_gradient})"
+                 if size_loss is not None else "", noise)
         write_model_summary(model, out / "model_summary.txt")
         mlflow.log_artifact(str(out / "model_summary.txt"))
         mlflow.log_metric("model_parameters", parameter_count(model))
@@ -285,6 +327,7 @@ def main(cfg):
         grad_sum, grad_max = pending.get("grad_sum", 0.0), pending.get("grad_max", 0.0)
         skipped_updates = pending.get("skipped_updates", 0)
         rate_sum = pending.get("zstd_bpp_sum", 0.0)
+        measured_bpp = float("nan")
         completed_steps, stop_reason = start, "max_steps"
         max_steps = cfg.training.max_steps
         session_start = window_start = time.perf_counter()
@@ -302,17 +345,27 @@ def main(cfg):
             optimizer.zero_grad(set_to_none=True)
             with torch.autocast(device.type, dtype=torch.bfloat16,
                                 enabled=cfg.runtime.precision == "bfloat16_mixed"):
-                reconstructed, z = train_model(x)
+                reconstructed, z, decoder_input = train_model(x)
             # The loss and the optimizer state stay in float32.
             mse = F.mse_loss(reconstructed.float(), x)
             loss = mse
-            if size_loss is not None:
-                # Only the loss observes quantized/compressed copies. No perturbation
-                # or quantized latent is ever fed to the decoder.
-                rate_input = z if cfg.training.zstd_loss.lambda_rate else z.detach()
+            lambda_rate = cfg.training.zstd_loss.lambda_rate if size_loss is not None else 0
+            if size_loss is not None and rate_gradient == "finite_difference":
+                # Only the loss observes quantized/compressed copies.
+                rate_input = z if lambda_rate else z.detach()
                 rate = size_loss(rate_input, *x.shape[-2:])
-                loss = mse + cfg.training.zstd_loss.lambda_rate * rate
+                loss = mse + lambda_rate * rate
                 rate_sum += rate.detach().item()
+            elif size_loss is not None:
+                # Differentiable whole-latent byte entropy of the (noisy) symbols drives the gradient.
+                units = decoder_input.float() / step_size
+                rate = entropy_bpp(units if lambda_rate else units.detach(), *x.shape[-2:], size_loss.qmax).mean()
+                loss = mse + lambda_rate * rate
+                rate_sum += rate.detach().item()
+                if (step + 1) % cfg.tracking.log_every_steps == 0 or step + 1 == cfg.training.max_steps:
+                    # Real stored size of this batch (rounded, un-noised latent), for logging.
+                    measured_bpp = size_loss.measure(z.detach().float().cpu() / size_loss.scales,
+                                                     *x.shape[-2:]).mean().item()
             if not torch.isfinite(loss):
                 raise RuntimeError(f"Nonfinite loss at step {step + 1}")
             loss.backward()
@@ -338,7 +391,8 @@ def main(cfg):
             validation_record, should_stop = None, False
             if done % cfg.validation.every_steps == 0 or done == max_steps:
                 validation_start = time.perf_counter()
-                validation_record = validate(model, monitor, cfg.validation.batch_size, device)
+                validation_record = validate(model, monitor, cfg.validation.batch_size, device,
+                                             (size_loss, lambda_rate) if size_loss is not None else None)
                 validation_seconds = time.perf_counter() - validation_start
                 validation_duration = validation_seconds
                 should_stop = early_stopping.update(validation_record["val_psnr"])
@@ -348,9 +402,12 @@ def main(cfg):
                 record = {"train_mse": mean_mse, "train_psnr": -10 * math.log10(mean_mse),
                           "learning_rate": lr, "gradient_norm": grad_value,
                           "gradient_norm_mean": grad_sum / count, "gradient_norm_max": grad_max}
-                if size_loss is not None:
+                if size_loss is not None and rate_gradient == "finite_difference":
                     record.update({"train_zstd_bpp": rate_sum / count,
-                                   "train_loss": mean_mse + cfg.training.zstd_loss.lambda_rate * rate_sum / count})
+                                   "train_loss": mean_mse + lambda_rate * rate_sum / count})
+                elif size_loss is not None:
+                    record.update({"train_entropy_bpp": rate_sum / count, "train_zstd_bpp": measured_bpp,
+                                   "train_loss": mean_mse + lambda_rate * rate_sum / count})
                 mlflow.log_metrics(record, step=done)
                 history.append({"step": done, **record})
                 now = time.perf_counter()
@@ -374,6 +431,10 @@ def main(cfg):
                          record["gradient_norm_mean"], grad_max, speed, timing["images_per_second"],
                          100 * timing["data_wait_fraction"], gpu, clock(now - session_start),
                          clock((max_steps - done) / max(speed, 1e-9)))
+                if "train_entropy_bpp" in record:
+                    log.info("[rate]  step %d/%d | entropy estimate %.4f bpp | real Zstd (this batch) %.4f bpp | "
+                             "loss %.6f", done, max_steps, record["train_entropy_bpp"], record["train_zstd_bpp"],
+                             record["train_loss"])
                 previous_mse = [r["train_mse"] for r in history[:-1] if "train_mse" in r]
                 if grad_max > 100 * cfg.training.gradient_clip or (previous_mse and mean_mse > 10 * previous_mse[-1]):
                     log.warning("Possible divergence at step %d: window max gradient norm %.3g (clip %.3g), "
@@ -407,6 +468,9 @@ def main(cfg):
                          if "val_psnr_min" in record else "")
                 latent = (f" | latent std {record['latent_std']:.3f}, |z| p99.9 {record['latent_abs_p999']:.3f}"
                           if "latent_std" in record else "")
+                if "val_psnr_int8" in record:
+                    latent += (f" | int8 {record['val_psnr_int8']:.3f} dB / SSIM {record['val_ssim_int8']:.4f} at "
+                               f"{record['val_zstd_bpp']:.4f} bpp Zstd, RD loss {record['val_rd_loss']:.6f}")
                 log.info("[val]   step %d/%d | PSNR %.3f dB (Δ %s)%s | SSIM %.5f | best %.3f dB%s | patience "
                          "%d/%d (ref %.3f dB)%s | %.1fs", done, max_steps, record["val_psnr"], delta, extra,
                          record["val_ssim"], best, " ★ new best, saved best.pt" if improved else "",

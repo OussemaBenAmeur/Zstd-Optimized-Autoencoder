@@ -130,6 +130,10 @@ def validate_config(cfg):
     for key, value in expected.items():
         if OmegaConf.select(cfg, key) != value:
             raise ValueError(f"{key}: only {value!r} is implemented")
+    if not isinstance(OmegaConf.select(cfg, "training.quantization_noise", default=False), bool):
+        raise ValueError("training.quantization_noise must be true or false")
+    if OmegaConf.select(cfg, "training.quantization_noise", default=False) and cfg.training.loss != "mse_zstd":
+        raise ValueError("training.quantization_noise needs the frozen quantizer of training.loss=mse_zstd")
     if cfg.training.loss not in ("mse", "mse_zstd"):
         raise ValueError("training.loss must be mse or mse_zstd")
     if cfg.training.loss == "mse_zstd":
@@ -141,6 +145,9 @@ def validate_config(cfg):
         directions = OmegaConf.select(cfg, "training.zstd_loss.directions")
         if isinstance(directions, bool) or not isinstance(directions, int) or directions < 1:
             raise ValueError("training.zstd_loss.directions must be a positive integer")
+        if OmegaConf.select(cfg, "training.zstd_loss.gradient", default="finite_difference") not in (
+                "finite_difference", "entropy"):
+            raise ValueError("training.zstd_loss.gradient must be finite_difference or entropy")
         if not OmegaConf.select(cfg, "training.zstd_loss.calibration_file"):
             raise ValueError("training.zstd_loss.calibration_file is required")
     for key in ["training.batch_size", "training.max_steps", "validation.every_steps",

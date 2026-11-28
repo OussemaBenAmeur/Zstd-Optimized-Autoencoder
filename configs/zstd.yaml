@@ -19,3 +19,5 @@ training:
     # Two-point Gaussian smoothing in quantized-symbol units; K paired probes.
     perturbation_symbols: 1.0
     directions: 4
+    # finite_difference (probe estimator) or entropy (differentiable whole-latent byte entropy).
+    gradient: finite_difference

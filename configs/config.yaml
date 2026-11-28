@@ -37,6 +37,10 @@ training:
   skip_update_grad_norm: null
   loss: mse
   resume_checkpoint: null
+  # Weights only (fresh optimizer/schedule): the common checkpoint for fine-tuning A and B.
+  init_checkpoint: null
+  # Decoder input z + step * U(-1/2, 1/2) with the frozen loss quantizer (needs loss mse_zstd).
+  quantization_noise: false
   early_stopping:
     enabled: true
     # Count validation checks, not optimizer steps.

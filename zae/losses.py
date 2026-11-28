@@ -83,3 +83,26 @@ class ZstdSizeLoss:
         if z.ndim != 4 or z.shape[1] != self.scales.shape[1]:
             raise ValueError("Expected NCHW latents matching the loss calibration")
         return _ZstdBpp.apply(z.float(), self, height, width).mean()
+
+
+def entropy_bpp(units, height, width, qmax=127):
+    """Differentiable order-0 entropy of each image's whole int8 latent, in bits per input pixel.
+
+    Zstd codes literal bytes with one Huffman table per block (<= 128 KB) built from the pooled
+    byte histogram, so the matching estimate pools all channels. Symbols are soft-binned onto the
+    integer grid with a linear (triangular) kernel; for integer inputs the counts are exact and
+    the value equals the byte entropy that evaluate.py reports (order0_entropy_bytes).
+    The gradient moves each symbol toward the more populated neighbouring bin.
+    """
+    if units.ndim != 4:
+        raise ValueError("Expected NCHW symbol units")
+    n = units.shape[0]
+    u = units.float().reshape(n, -1).clamp(-qmax, qmax)
+    low = u.detach().floor().clamp(-qmax, qmax - 1)
+    frac = u - low
+    index = (low + qmax).long()
+    counts = torch.zeros(n, 2 * qmax + 1, device=u.device, dtype=torch.float32)
+    counts = counts.scatter_add(1, index, 1 - frac).scatter_add(1, index + 1, frac)
+    total = float(u.shape[1])
+    bits = -(counts * torch.log2(counts.clamp_min(1e-6) / total)).sum(1)
+    return bits / (height * width)
