@@ -1,9 +1,9 @@
 # Baseline v3: the best result within a single run of under an hour
 
-v3 is the proposed **common starting checkpoint for models A and B**. Architecture, loss, data
+V3 provided the **common starting checkpoint for models A and B**. Architecture, loss, data
 split and evaluation protocol are the same as v1 and v2. Only the use of the GPU budget and the
-quantizer calibration changed. Config: [`configs/baseline_v3.yaml`](../../configs/baseline_v3.yaml)
-(inherits [`baseline_v2.yaml`](../../configs/baseline_v2.yaml)); branch `yacin/baseline-v2`.
+quantizer calibration changed. Config: [`config.yaml`](config.yaml)
+(inherits [the v2 config](../baseline_v2/config.yaml)); branch `yacin/baseline-v2`.
 Same machine (RTX 4060 Laptop GPU) and dataset (`dataset_id` `23e6a8fc4190…`) as v1 and v2.
 
 | Version | Settings | Steps | Wall time |
@@ -24,7 +24,7 @@ Same machine (RTX 4060 Laptop GPU) and dataset (`dataset_id` `23e6a8fc4190…`) 
 
 - v3 gains **+5.6 dB over v1** with files 10% smaller. Its PSNR matches JPEG at quality ≈ 58,
   which needs 0.92 bpp, so v3 uses 1.66× JPEG's bits for the same PSNR. JPEG reference: Pillow, 4:2:0, optimized Huffman
-  tables, same images and metrics ([`../baseline_v2/jpeg_reference/`](../baseline_v2/jpeg_reference/)).
+  tables, same images and metrics ([shared JPEG reference](../jpeg_reference/README.md)).
 - Quantization costs 0.042 dB on average (float32: 33.09 dB), at most 0.26 dB on one image.
   Clipping is at most 0.046% per channel.
 - Per-image int8 PSNR ranges from 22.7 to 45.6 dB.
@@ -66,11 +66,11 @@ Same machine (RTX 4060 Laptop GPU) and dataset (`dataset_id` `23e6a8fc4190…`) 
 
 ## Artefacts and identifiers
 
-- Checkpoint `best.pt` (step 29,000), sha256 `c0b599727af7…`, 54 MB. Not in Git; shared on request.
+- Checkpoint `baseline_v3_best_step29000.pt`, SHA-256 prefix `c0b599727af7`, 57.2 MB. [Baseline v3 release](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/releases/tag/baseline-v3)
 - MLflow training run `8ef98742291b4eca955a4da610a4c97e`, evaluation run `5436f3bca3d24b3e9d0f37b23524a194`.
 - **Quantizer to freeze for the A/B phase:** [`evaluation/quantization.json`](evaluation/quantization.json)
   (100 whole training images, p99.99). Use it via
-  `quantization.calibration_file=results/baseline_v3/evaluation/quantization.json`.
+  `quantization.calibration_file=experiments/baseline_v3/evaluation/quantization.json`.
 
 ## Limits and what would improve it further
 

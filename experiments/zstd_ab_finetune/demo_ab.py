@@ -1,7 +1,7 @@
 """One-figure demo: the same test images stored by model A and model B (int8 + real Zstd).
 
-    python diagnostics/demo_ab.py --a outputs/ft_A_lambda0/<run>/last.pt \
-        --b outputs/ft_B_lambda0.001/<run>/last.pt --out results/zstd_ab/demo.png
+    python experiments/zstd_ab_finetune/demo_ab.py --a outputs/ft_A_lambda0/<run>/last.pt \
+        --b outputs/ft_B_lambda0.001/<run>/last.pt --out experiments/zstd_ab_finetune/demo.png
 """
 import argparse
 import json
@@ -12,9 +12,9 @@ import numpy as np
 import torch
 from omegaconf import OmegaConf
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from zae import plots  # noqa: E402
-from zae.codec import quantize, serialize  # noqa: E402
+from zae.codec import calibration_path, quantize, serialize  # noqa: E402
 from zae.data import load_rgb  # noqa: E402
 from zae.metrics import encode_padded, psnr, round_rgb  # noqa: E402
 from zae.model import AutoEncoder  # noqa: E402
@@ -43,7 +43,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--a", required=True)
     parser.add_argument("--b", required=True)
-    parser.add_argument("--calibration", default="results/baseline_v3/evaluation/quantization.json")
+    parser.add_argument("--calibration", default="experiments/baseline_v3/evaluation/quantization.json")
     parser.add_argument("--images", nargs="+", default=["0801.png", "0803.png", "0855.png"])
     parser.add_argument("--crop", type=int, default=320)
     parser.add_argument("--out", required=True)
@@ -52,7 +52,7 @@ def main():
     model_a, checkpoint = load(args.a, device)
     model_b, _ = load(args.b, device)
     codec = OmegaConf.create(checkpoint["config"]["zstd"])
-    scales = torch.tensor(json.loads(Path(args.calibration).read_text())["scales"], device=device).reshape(1, -1, 1, 1)
+    scales = torch.tensor(json.loads(calibration_path(args.calibration).read_text())["scales"], device=device).reshape(1, -1, 1, 1)
     root = Path(checkpoint["config"]["data"]["root"]).expanduser().resolve()
     tests = {Path(p).name: root / p for p in checkpoint["manifest"]["test"]}
 

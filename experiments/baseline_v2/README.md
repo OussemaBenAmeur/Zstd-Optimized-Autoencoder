@@ -1,9 +1,9 @@
 # Baseline v2 — same architecture, same wall-clock budget, better use of it
 
 Baseline v2 keeps v1's architecture, loss, data split and evaluation protocol
-([`results/baseline_5k`](../baseline_5k/README.md)) and changes only how the ~30 minutes of
+([the 5,000-step baseline](../baseline_5k/README.md)) and changes only how the ~30 minutes of
 GPU time are used, plus the quantizer calibration. Config:
-[`configs/baseline_v2.yaml`](../../configs/baseline_v2.yaml); branch `yacin/baseline-v2`.
+[`config.yaml`](config.yaml); branch `yacin/baseline-v2`.
 All runs on the same machine (RTX 4060 Laptop GPU), same dataset (`dataset_id` `23e6a8fc4190…`).
 
 | Change vs v1 | Why |
@@ -37,7 +37,7 @@ sha256 `19bc025d5443…`; MLflow training run `85ce892d05b6431f9794d444ac0210bc`
 
 JPEG curve: Pillow/libjpeg, 4:2:0 chroma subsampling, optimized Huffman tables, quality
 5–95, same images and metrics as the autoencoder
-([`jpeg_reference/`](jpeg_reference/), produced by `jpeg_reference.py`).
+([the shared JPEG reference](../jpeg_reference/README.md), produced by `jpeg_reference.py`).
 
 ## What each change contributed
 
@@ -89,6 +89,6 @@ Throughput: ~142 crops/s with 0% data wait (v1: ~40 crops/s with 35–40% wait).
 
 `training/`: config, history, performance, summary, log, model summary · `evaluation/`: v2 test
 summary, per-image CSV, `quantization.json`, latent statistics, log, plots ·
-`v1_recalibrated/`: v1 checkpoint evaluated with v2 calibration · `jpeg_reference/`: JPEG
+`v1_recalibrated/`: v1 checkpoint evaluated with v2 calibration · [`jpeg_reference/`](../jpeg_reference/README.md): shared JPEG
 per-image CSV and curve · `jpeg_comparison.png/.json`: all baselines against JPEG
 (`python -m zae.plots jpeg <jpeg_summary.json> <out.png> label=<summary.json> ...`).

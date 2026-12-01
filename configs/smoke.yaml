@@ -1,6 +1,6 @@
 # Pipeline verification only. These weights are not scientific results.
 defaults:
-  - config
+  - /baseline_5k/config@_global_
   - _self_
 
 experiment:
@@ -36,3 +36,7 @@ tracking:
   log_every_steps: 1
   system_metrics: false
   reconstruction_samples: 2
+
+hydra:
+  searchpath:
+    - pkg://experiments

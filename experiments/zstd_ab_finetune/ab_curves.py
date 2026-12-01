@@ -7,9 +7,9 @@ interpolation along A's curve in log(bpp):
   - A's size at B's PSNR               (gain at equal quality: bits saved by B)
 A gain counts only where B's point lies inside A's measured range and beats A's curve.
 
-    python diagnostics/ab_curves.py --out results/zstd_ab/ab_curves.png \
+    python experiments/zstd_ab_finetune/ab_curves.py --out experiments/zstd_ab_finetune/ab_curves.png \
         A=outputs/.../summary.json B_lambda0.001=outputs/.../summary.json \
-        [--jpeg results/baseline_v2/jpeg_reference/jpeg_summary.json]
+        [--jpeg experiments/jpeg_reference/evaluation/jpeg_summary.json]
 """
 import argparse
 import json
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from zae import plots  # noqa: E402
 
 

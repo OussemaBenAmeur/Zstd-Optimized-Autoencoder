@@ -1,4 +1,5 @@
 import copy
+import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -8,6 +9,7 @@ from omegaconf import OmegaConf
 import torch
 import torch.nn.functional as F
 
+from train import check_resume
 from zae.codec import quantize, serialize
 from zae.losses import ZstdSizeLoss
 from zae.model import AutoEncoder
@@ -41,6 +43,26 @@ class ZstdLossTests(unittest.TestCase):
                 cfg.training.zstd_loss[field] = value
                 with self.assertRaises(ValueError):
                     validate_config(cfg)
+
+    def test_legacy_checkpoint_uses_the_moved_quantizer(self):
+        legacy = "results/baseline_v3/evaluation/quantization.json"
+        canonical = self.cfg.training.zstd_loss.calibration_file
+        manifest = {"dataset_id": json.loads(Path(canonical).read_text())["dataset_id"]}
+        saved = OmegaConf.to_container(self.cfg, resolve=True)
+        saved["training"]["zstd_loss"]["calibration_file"] = legacy
+        saved["training"]["zstd_loss"].pop("gradient")
+        saved["validation"].pop("save_examples")
+        checkpoint = {"config": saved, "manifest": manifest}
+        check_resume(checkpoint, self.cfg, manifest)
+
+        previous = OmegaConf.create(saved)
+        old_objective = ZstdSizeLoss.from_config(previous, manifest)
+        current_objective = ZstdSizeLoss.from_config(self.cfg, manifest)
+        torch.testing.assert_close(old_objective.scales, current_objective.scales, rtol=0, atol=0)
+
+        saved["training"]["zstd_loss"]["calibration_file"] = "another_quantizer.json"
+        with self.assertRaisesRegex(ValueError, "changed training settings"):
+            check_resume(checkpoint, self.cfg, manifest)
 
     def test_forward_equals_real_evaluation_codec_file_sizes(self):
         z = torch.randn(2, 4, 8, 8) * 0.3

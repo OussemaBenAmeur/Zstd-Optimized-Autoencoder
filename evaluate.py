@@ -15,7 +15,7 @@ from hydra.core.hydra_config import HydraConfig
 from omegaconf import OmegaConf
 from PIL import Image
 
-from zae.codec import deserialize, latent_tensor, quantize, serialize
+from zae.codec import calibration_path, deserialize, latent_tensor, quantize, serialize
 from zae.data import center_crop, load_rgb, manifest, split_paths
 from zae.metrics import encode_padded, psnr, round_rgb, ssim
 from zae.model import AutoEncoder
@@ -53,7 +53,7 @@ def png_bytes(x, level):
 def calibrate(cfg, model, data_manifest, device, checkpoint_sha):
     qcfg = cfg.quantization
     if qcfg.calibration_file:
-        calibration = json.loads(Path(qcfg.calibration_file).read_text())
+        calibration = json.loads(calibration_path(qcfg.calibration_file).read_text())
         expected = ("uniform_symmetric_per_channel", qcfg.qmax, data_manifest["dataset_id"])
         actual = (calibration["scheme"], calibration["qmax"], calibration["dataset_id"])
         if actual != expected:
@@ -147,7 +147,7 @@ def main(cfg):
             scales, calibration = calibrate(cfg, model, data_manifest, device, checkpoint_sha)
             values = calibration["scales"]
             log.info("Quantization: %s, qmax %d, scales %s (min %.4g, median %.4g, max %.4g)", calibration["scheme"],
-                     calibration["qmax"], "loaded from " + str(cfg.quantization.calibration_file)
+                     calibration["qmax"], "loaded from " + str(calibration_path(cfg.quantization.calibration_file))
                      if cfg.quantization.calibration_file else
                      (f"calibrated at p{calibration['percentile']} on {len(calibration['images'])} training "
                      + (f"{calibration['crop_size']}² center crops" if calibration["crop_size"] else "whole images")),

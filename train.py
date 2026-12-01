@@ -17,6 +17,7 @@ from omegaconf import OmegaConf
 from PIL import Image
 from torch.utils.data import DataLoader
 
+from zae.codec import calibration_path
 from zae.data import TrainingCrops, center_crop, decode_all, load_rgb, manifest, split_paths
 from zae.early_stopping import EarlyStopping
 from zae.losses import ZstdSizeLoss, entropy_bpp
@@ -143,8 +144,20 @@ def check_resume(checkpoint, cfg, data_manifest):
         current = OmegaConf.to_container(cfg[section], resolve=True)
         previous = dict(saved[section])
         if section == "training":
-            current.pop("resume_checkpoint", None)
-            previous.pop("resume_checkpoint", None)
+            # Checkpoints from earlier experiment branches omit these inactive defaults.
+            previous.setdefault("skip_update_grad_norm", None)
+            previous.setdefault("init_checkpoint", None)
+            previous.setdefault("quantization_noise", False)
+            for settings in (current, previous):
+                settings.pop("resume_checkpoint", None)
+                if "zstd_loss" in settings:
+                    loss = settings["zstd_loss"] = dict(settings["zstd_loss"])
+                    loss.setdefault("gradient", "finite_difference")
+                    if loss.get("calibration_file"):
+                        loss["calibration_file"] = calibration_path(loss["calibration_file"]).resolve()
+        elif section == "validation":
+            for settings in (current, previous):
+                settings.pop("save_examples", None)  # Preview output has no effect on training.
         if current != previous:
             raise ValueError(f"Cannot resume with changed {section} settings")
     for field in ["crop_size", "horizontal_flip"]:

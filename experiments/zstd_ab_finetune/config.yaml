@@ -1,0 +1,32 @@
+# A/B fine-tuning from the common baseline-v3 checkpoint (cahier des charges §3, steps 1-4).
+#   A: training.zstd_loss.lambda_rate=0      (reconstruction only)
+#   B: training.zstd_loss.lambda_rate>0      (reconstruction + Zstd-oriented rate)
+# Both: same init weights, seed, crop stream, budget, frozen quantizer, noise at the decoder input.
+# The rate gradient is the differentiable whole-latent byte entropy; real Zstd sizes are logged
+# (training batches at logging steps, all validation crops) and used for every reported number.
+# Checkpoint: gh release download baseline-v3 (see the release notes) into checkpoints/.
+defaults:
+  - /zstd_finite_difference/config@_global_
+  - _self_
+
+experiment:
+  name: zstd_finetune
+  description: Fine-tune from baseline v3 with MSE + lambda * Zstd-oriented rate (entropy gradient)
+training:
+  init_checkpoint: checkpoints/baseline_v3_best_step29000.pt
+  quantization_noise: true
+  max_steps: 5000
+  warmup_steps: 200
+  learning_rate: 0.0001
+  minimum_learning_rate: 0.00001
+  early_stopping:
+    # Fixed, equal budgets for A and B; the final weights (last.pt) are evaluated.
+    enabled: false
+  zstd_loss:
+    lambda_rate: 0.001
+    gradient: entropy
+validation:
+  every_steps: 500
+quantization:
+  # Frozen evaluation quantizer, identical for A and B (no per-model recalibration).
+  calibration_file: ${training.zstd_loss.calibration_file}

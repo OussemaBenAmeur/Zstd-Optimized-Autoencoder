@@ -8,7 +8,7 @@ Protocol of the cahier des charges §3, steps 1–4:
 3. Identical quantization and Zstd for both.
 4. Comparison on the 100 held-out DIV2K test images for several λ.
 
-Config: [`configs/zstd_finetune.yaml`](../../configs/zstd_finetune.yaml) (inherits `zstd.yaml` → `baseline_v3.yaml`).
+The [experiment config](config.yaml) inherits the frozen quantizer and codec settings from the [finite-difference config](../zstd_finite_difference/config.yaml).
 
 | | A | B |
 |---|---|---|
@@ -19,10 +19,10 @@ Config: [`configs/zstd_finetune.yaml`](../../configs/zstd_finetune.yaml) (inheri
 | Rate gradient | — | differentiable whole-latent byte entropy of the noisy int8 symbols (`zae.losses.entropy_bpp`) |
 | Rate reported | real int8 + Zstd (level 3) files | same |
 | Evaluated weights | `last.pt` (fixed budget, no selection) | same |
-| Evaluation quantizer | frozen `results/baseline_v3/evaluation/quantization.json`, plus step ×2…×32 | same |
+| Evaluation quantizer | frozen [v3 scales](../baseline_v3/evaluation/quantization.json), plus a step-size sweep | same |
 
 Training: 8.5–8.6 min per run on an RTX 4060 Laptop GPU; no divergence, no skipped
-updates, and no stop rule triggered (`diagnostics/ab_monitor.py`).
+updates, and no stop rule triggered ([`ab_monitor.py`](ab_monitor.py)).
 
 ## Results: 100 full-resolution test images, int8 + real Zstd
 
@@ -38,7 +38,7 @@ updates, and no stop rule triggered (`diagnostics/ab_monitor.py`).
 
 A's curve comes from re-quantizing A with coarser steps (×1, ×2, ×4, ×8, ×16, ×32), the
 "free" way to make A smaller with the same scheme. B points are compared with A by linear
-interpolation in log(bpp) (`diagnostics/ab_curves.py`; full table in `ab_curves.json`).
+interpolation in log(bpp) ([`ab_curves.py`](ab_curves.py); full table in `ab_curves.json`).
 
 | B point | bpp | PSNR | A's PSNR at the same bpp | **Gain at equal size** | A's bpp at the same PSNR | **Bits saved at equal quality** |
 |---|---|---|---|---|---|---|
@@ -52,9 +52,11 @@ interpolation in log(bpp) (`diagnostics/ab_curves.py`; full table in `ab_curves.
 ![A vs B](ab_curves.png)
 ![Against JPEG](jpeg_comparison.png)
 
+[Visual comparison on the same test images](demo.png)
+
 **Every B point inside A's measured range lies above A's curve, in PSNR and in SSIM.** By the
 cahier's criterion, B gives smaller files at equal quality (8–25% fewer bits) and better
-quality at equal size (+0.4 to +2.2 dB). At λ = 0.001, B is within 4% of JPEG's bits at
+quality at equal size (+0.4 to +2.2 dB). At λ = 0.001, B uses about 4.2% more bits than JPEG at
 equal PSNR, and slightly above JPEG in SSIM at equal size.
 
 ## Limits and caveats
@@ -78,11 +80,44 @@ equal PSNR, and slightly above JPEG in SSIM at equal size.
   for A). This is expected from training against the quantizer and is included in all
   int8 numbers.
 
+## Reproduce the experiment
+
+Download `baseline_v3_best_step29000.pt` from the release linked above into `checkpoints/`.
+From the repository root, start A with λ = 0, then run B at λ = 0.0003, 0.001, and 0.003.
+Each command prints its output directory.
+
+```bash
+for rate_weight in 0 0.0003 0.001 0.003; do
+  python train.py --config-name zstd_finetune runtime.device=cuda \
+    "training.zstd_loss.lambda_rate=$rate_weight"
+done
+```
+
+Evaluate each run's `last.pt` after the fixed 5,000-step budget. Use the full sweep for A and
+B at λ = 0.001, and `[1,2]` for B at λ = 0.0003 or 0.003 to repeat the recorded evaluations.
+
+```bash
+python evaluate.py --config-name zstd_finetune \
+  evaluation.checkpoint=/path/to/last.pt 'quantization.step_multipliers=[1,2,4,8,16,32]'
+```
+
+To regenerate the plotted comparison from the committed test summaries:
+
+```bash
+experiment_dir=experiments/zstd_ab_finetune
+python "$experiment_dir/ab_curves.py" --out outputs/ab_curves.png \
+  --jpeg experiments/jpeg_reference/evaluation/jpeg_summary.json \
+  "A_lambda0=$experiment_dir/ft_A_lambda0/test_summary.json" \
+  "B_lambda0.0003=$experiment_dir/ft_B_lambda0.0003/test_summary.json" \
+  "B_lambda0.001=$experiment_dir/ft_B_lambda0.001/test_summary.json" \
+  "B_lambda0.003=$experiment_dir/ft_B_lambda0.003/test_summary.json"
+```
+
 ## Files
 
 Per run (`ft_A_lambda0/`, `ft_B_lambda*/`): `config.yaml`, `history.{json,csv}`,
 `training_summary.json`, `train.log`, `run.json`; test set: `test_summary.json`,
 `test_per_image.csv`, `test_latent_stats.json`, `evaluate.log`. `ab_curves.{png,json}` and
-`jpeg_comparison.{png,json}` are regenerated with `diagnostics/ab_curves.py` and
+`jpeg_comparison.{png,json}` are regenerated with [`ab_curves.py`](ab_curves.py) and
 `python -m zae.plots jpeg`. The `last.pt` weights are not in Git (sha256 prefixes: A
 `e9f3b6ca8b0d`, B 0.0003 `3226ecd339e8`, B 0.001 `ed4456215186`, B 0.003 `cc06475e074e`).

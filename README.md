@@ -1,83 +1,29 @@
 # Zstd-Optimized Autoencoder
 
-Hydra defines experiments; MLflow records their configurations, source files, environment,
-training curves, checkpoints, and evaluation artifacts.
+This project tests whether a compression-aware training loss reduces the size of
+Zstd-compressed autoencoder latents at comparable reconstruction quality. Hydra
+composes each experiment's configuration. MLflow records the effective settings,
+data split, source files, checkpoints, and metrics.
 
-## Current scope
+## Experiments
 
-The best recorded baseline is [v3](results/baseline_v3/README.md): **33.05 dB PSNR,
-0.916 SSIM, 1.531 bpp** for int8 + Zstd on 100 full-resolution test images.
-Its trained weights are not included in Git.
-
-| Configuration | Training | Evaluation |
+| Folder | Hydra config name | Recorded result or purpose |
 |---|---|---|
-| `configs/config.yaml` | One baseline, up to 5,000 updates, then review validation quality | After review, one saved checkpoint on 100 full-resolution test images |
-| `configs/smoke.yaml` | Two updates with a smaller model; early stopping disabled | Two 32×32 validation crops; verification only |
-| `configs/baseline_v3.yaml` | Best baseline, 30,000-step cap | Four storage conditions on 100 full-resolution test images |
-| `configs/zstd.yaml` | V3 with only the training loss changed | The same v3 evaluation pipeline |
+| [`baseline_5k`](experiments/baseline_5k/README.md) | `config` (default) | Reconstruction-only baseline, 27.42 dB at 1.700 bpp. |
+| [`baseline_v2`](experiments/baseline_v2/README.md) | `baseline_v2` | In-memory crops, mixed precision, and full-image calibration, 29.67 dB at 1.591 bpp. |
+| [`baseline_v3`](experiments/baseline_v3/README.md) | `baseline_v3` | Stable reconstruction baseline and the common A/B starting point, 33.05 dB at 1.531 bpp. |
+| [`zstd_finite_difference`](experiments/zstd_finite_difference/README.md) | `zstd` | Measured Zstd-size loss, Gaussian probes, and the gradient review. |
+| [`zstd_ab_finetune`](experiments/zstd_ab_finetune/README.md) | `zstd_finetune` | Matched A/B study using an entropy penalty and measuring actual int8 + Zstd files. |
+| [`jpeg_reference`](experiments/jpeg_reference/README.md) | `config` via `jpeg_reference.py` | Shared JPEG rate–distortion measurements for the baselines and A/B study. |
 
-An accepted baseline requires **one training run and one evaluation run** in MLflow.
-First review the training run's validation PSNR, SSIM, and saved reconstruction examples.
-Final evaluation is a separate, manually launched step after that quality review.
-Training and in-training validation use continuous float32 latents. **Quantization and
-Zstd are applied only by `evaluate.py`**; `quantization.enabled` controls that evaluation
-branch. The same checkpoint supplies all four storage conditions: float32/int8, each
-without/with Zstd. Quantization-aware reconstruction and pretrained-codec benchmarks
-remain future work. The Zstd-size experiment below changes only the training loss.
+On 100 held-out DIV2K images, the A/B run at λ = 0.001 reached 31.82 dB at 0.735 bpp,
+using **14.8% fewer bits at matched PSNR** against the interpolated A curve. The comparison
+uses one seed per setting. [A/B results and visual demo](experiments/zstd_ab_finetune/README.md)
 
-## Actual Zstd-size loss
-
-`configs/zstd.yaml` inherits v3's architecture, model forward pass, crop stream,
-optimizer, schedule, bf16/compilation settings, validation, and checkpoint selection.
-The decoder receives the original **continuous latent**. The training objective is:
-
-```text
-loss = reconstruction_MSE + lambda_rate * actual_Zstd_bpp
-actual_Zstd_bpp = mean_i(8 * Zstd_latent_file_bytes_i / input_pixels_i)
-```
-
-For the size term only, each image's latent is copied, quantized to int8 with the
-reference scales in `results/baseline_v3/evaluation/quantization.json`, and passed
-through the existing `zae.codec.serialize` with Zstd. Complete file bytes include
-the existing metadata. Larger files directly increase the loss; there are no entropy,
-smoothness, or overflow proxy terms and no quantization-aware reconstruction.
-The reference scales are a loss parameter under `training.zstd_loss`; they do not
-change v3's evaluation calibration settings.
-
-Zstd is discrete, so backward uses **two-point Gaussian finite differences** of
-actual compressed sizes. With `u = z / scales`, perturbations `e ~ N(0,I)`, and
-`f(u)` the measured file bpp, the estimator averages:
-
-```text
-gradient_z ≈ (f(u + sigma*e) - f(u - sigma*e)) * e / (2*sigma*scales)
-```
-
-The forward value is the measured unperturbed size. The estimated gradient targets
-its Gaussian-smoothed size; it is not an exact derivative of discrete Zstd bytes.
-This is a [Gaussian random-search estimator](https://proceedings.mlr.press/v162/gao22f.html).
-Defaults: `lambda_rate=0.001`, `perturbation_symbols=1.0`, `directions=4`. Each image
-requires one compression for the value and eight probe compressions for backward.
-Sampling uses the torch RNG already saved by v3, preserving interrupted-run resume.
-The estimator has sampling variance and smoothing bias; compression gains require
-actual rate–distortion evaluation. Loss and measured bpp are logged separately from MSE.
-
-```bash
-python train.py --config-name zstd runtime.device=cuda
-python evaluate.py --config-name zstd evaluation.checkpoint=/path/to/best.pt
-```
-
-For a matched comparison using the same quantizer as the size term, use v3's
-existing evaluation option for both the baseline and the new model:
-
-```bash
-python evaluate.py --config-name zstd evaluation.checkpoint=/path/to/best.pt quantization.calibration_file=results/baseline_v3/evaluation/quantization.json
-```
-
-`training.zstd_loss.lambda_rate=0` retains v3's reconstruction MSE and gradients.
-Training starts from v3's seeded initialization; this configuration does not load
-the absent trained v3 checkpoint.
-
-See the [file map and pipeline diagram](documentation/file-map.md) for each file's role.
+The shared entry points are `train.py`, `evaluate.py`, and `jpeg_reference.py`, with
+model, codec, and metric code in `zae/`. The training presets live in each experiment's
+`config.yaml`. The files under `configs/` map CLI names to those presets and hold the small
+`smoke` verification config. [File map and pipeline diagram](documentation/file-map.md)
 
 ## Setup
 
@@ -129,43 +75,17 @@ its separate evaluation uses only two validation crops and calibration uses two 
 does not evaluate final test images. Smoke runs are tagged `scientific_result=false` and
 must not be interpreted as baseline quality or compression results.
 
-Train the baseline first (this starts training, without launching final evaluation):
+The default command trains the [5,000-step baseline](experiments/baseline_5k/README.md).
+Use the same `--config-name` when training and evaluating an experiment.
 
 ```bash
-python train.py
+python train.py --config-name baseline_v3
+python evaluate.py --config-name baseline_v3 evaluation.checkpoint=/path/to/best.pt
 ```
 
-Training uses the 128-hidden/64-latent-channel residual model with four downsampling stages,
-256-square random crops, MSE, Adam, batch size 16, and at most 5,000 updates. Warmup lasts 250
-updates; cosine decay is scheduled to reach 1e-6 at the step cap. Every 500 updates, fixed 512-square
-validation crops select the best checkpoint by mean PSNR. Numerical precision is float32.
-Training samples images with replacement and draws a new crop per sample. The crop stream
-is index-seeded, so resuming an interrupted job continues the same samples.
-The first-run cap processes 80,000 crops, approximately 103 crop visits per training image.
-This is a starting budget; validation curves will show whether more training is justified.
-
-### Review validation reconstruction before evaluation
-
-Whenever validation PSNR improves, training saves up to four fixed validation image pairs
-in `validation_examples/` and logs them to the training run in MLflow. **Original is on the
-left; reconstruction is on the right.** These use continuous latents and 512×512 crops.
-`index.json` records the checkpoint step, image indices in `split_manifest.json`, and pair metrics.
-The previews correspond to the best checkpoint, not necessarily the last training step.
-
-Review these images together with validation PSNR/SSIM and the learning curves. Early
-stopping or reaching 5,000 steps does not establish acceptable reconstruction quality.
-If quality is insufficient, improve the model or training before testing. There is no
-automatic numeric acceptance threshold yet; this is an explicit review decision.
-
-Only after accepting validation reconstruction, run compression evaluation:
-
-```bash
-python evaluate.py evaluation.checkpoint=/absolute/path/from/training/best.pt
-```
-
-Training never launches this command automatically. The 100 test images stay reserved
-until the model is ready. Use `evaluation.split=validation` when tuning compression
-settings before final testing, and keep quantizer calibration on training images.
+Training saves the best checkpoint's original/reconstruction pairs in `validation_examples/`
+and logs them to MLflow. Review the images and the validation PSNR and SSIM before running
+the separate evaluation command. Use `evaluation.split=validation` while tuning compression.
 
 ### Early stopping
 
@@ -179,7 +99,7 @@ training:
     min_delta: 0.01
 ```
 
-The first validation PSNR establishes a reference. A gain **greater than 0.01 dB**
+For experiments with early stopping enabled, the first validation PSNR establishes a reference. A gain **greater than 0.01 dB**
 over the last significant reference resets patience; five consecutive validation checks
 without such a gain stop training. At the default validation interval, this is 2,500
 updates after the last significant improvement. Small gains can accumulate against the
@@ -250,7 +170,7 @@ For cropped smoke evaluation, dimensions and measurements refer to the crop. Its
 `original_png_bytes` measures a PNG of that crop; `source_png_bytes` retains the full source
 file's size. These crop results are marked with `is_crop=true`.
 
-Quantization defaults are **provisional**: symmetric per-channel int8, range -127 to 127,
+The 5,000-step baseline uses symmetric per-channel int8, range -127 to 127,
 with scales calibrated at the 99.9th percentile of absolute latent values on fixed crops
 from the first 20 **training** images. Test images never choose scales. `quantization.json`
 records those scales and their calibration provenance. To freeze the same quantizer for

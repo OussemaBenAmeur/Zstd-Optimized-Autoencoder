@@ -2,7 +2,7 @@
 
     python jpeg_reference.py                       # 100 test images, all configured qualities
     python jpeg_reference.py runtime.device=cpu    # leave the GPU to a training job
-    python jpeg_reference.py '+jpeg.compare={v1: results/baseline_5k/evaluation/summary.json}'
+    python jpeg_reference.py '+jpeg.compare={v1: experiments/baseline_5k/evaluation/summary.json}'
 
 Sizes are complete JPEG files (headers included) from Pillow/libjpeg with fixed settings.
 Quality is measured exactly like the autoencoder: decoded RGB8 against original RGB8.

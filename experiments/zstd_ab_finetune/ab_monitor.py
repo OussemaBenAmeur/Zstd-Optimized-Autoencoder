@@ -8,7 +8,7 @@ before the sweep, so compute is not spent on a run that is clearly not working:
   B2  B loses more than 3 dB int8 PSNR versus A while saving less than 20%    -> bad trade-off
   W   any "Skipped update" or "Possible divergence" warning                   -> stop
 
-    python diagnostics/ab_monitor.py runs/ft_A_lambda0.log runs/ft_B_lambda0.001.log
+    python experiments/zstd_ab_finetune/ab_monitor.py runs/ft_A_lambda0.log runs/ft_B_lambda0.001.log
 """
 import re
 import sys

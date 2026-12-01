@@ -7,10 +7,10 @@ Uses a trained checkpoint, the frozen loss quantizer and real training crops. Re
   4. encoder-parameter gradient norm of lambda*rate vs MSE, and repeatability in parameter space;
   5. wall time of the rate term for one training batch.
 
-    python diagnostics/zstd_gradient_probe.py \
+    python experiments/zstd_finite_difference/zstd_gradient_probe.py \
         --checkpoint baseline_v3_best_step29000.pt \
-        --calibration results/baseline_v3/evaluation/quantization.json \
-        --output diagnostics/zstd_gradient_probe_v3.json
+        --calibration experiments/baseline_v3/evaluation/quantization.json \
+        --output /tmp/zstd_gradient_probe_v3.json
 """
 import argparse
 import json
@@ -18,7 +18,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # run from anywhere in the repository
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # run from anywhere in the repository
 
 import torch
 import torch.nn.functional as F

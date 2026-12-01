@@ -6,12 +6,11 @@ The model forward pass and decoder inputs are never modified.
 """
 import json
 import math
-from pathlib import Path
 
 import torch
 from torch.autograd.function import once_differentiable
 
-from zae.codec import serialize
+from zae.codec import calibration_path, serialize
 
 
 class _ZstdBpp(torch.autograd.Function):
@@ -60,7 +59,7 @@ class ZstdSizeLoss:
     @classmethod
     def from_config(cls, cfg, data_manifest):
         loss_cfg = cfg.training.zstd_loss
-        calibration = json.loads(Path(loss_cfg.calibration_file).expanduser().read_text())
+        calibration = json.loads(calibration_path(loss_cfg.calibration_file).read_text())
         expected = ("uniform_symmetric_per_channel", "int8", loss_cfg.qmax,
                     data_manifest["dataset_id"])
         actual = tuple(calibration.get(k) for k in ("scheme", "dtype", "qmax", "dataset_id"))

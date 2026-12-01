@@ -2,8 +2,10 @@
 
 Reviewer: Yacin · Reviewed commit: `0911b8a` ("Penalize actual Zstd sizes and restore the v3
 forward pipeline"), plus `8996cb2` on `main` · All measurements are reproducible with
-[`diagnostics/zstd_gradient_probe.py`](../diagnostics/zstd_gradient_probe.py) and the
+[`zstd_gradient_probe.py`](zstd_gradient_probe.py) and the
 [`baseline-v3` release](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/releases/tag/baseline-v3).
+
+The review records the state at commit `0911b8a`. [Follow-up A/B results](../zstd_ab_finetune/README.md)
 
 ## TL;DR
 
@@ -35,7 +37,7 @@ start from the common checkpoint as the cahier requires.
 
 | Part | Behaviour |
 |---|---|
-| `configs/zstd.yaml` | Inherits `baseline_v3`; sets `training.loss=mse_zstd`, `lambda_rate=0.001`, `perturbation_symbols=1.0`, `directions=4`, and the frozen quantizer `results/baseline_v3/evaluation/quantization.json`. |
+| `experiments/zstd_finite_difference/config.yaml` | Inherits `baseline_v3`; sets `training.loss=mse_zstd`, `lambda_rate=0.001`, `perturbation_symbols=1.0`, `directions=4`, and the frozen quantizer `experiments/baseline_v3/evaluation/quantization.json`. |
 | Forward (`zae/losses.py`) | For each image, `u = z / scales` is rounded and clamped to int8, serialized with the **real** `zae.codec.serialize` + Zstd, and returned as file bits per input pixel. The value equals the evaluation file size exactly (tested). |
 | Backward | Two-point Gaussian finite differences: for K random directions `e`, `(f(u+σe) − f(u−σe)) / 2σ · e`, averaged and divided by the scales. That makes 1 + 2K = 9 real compressions per image per step. |
 | Decoder | Receives the continuous latent; the decoder gradient is identical to the MSE-only case (tested). |
@@ -56,11 +58,11 @@ start from the common checkpoint as the cahier requires.
 
 ## 3. Concerns, with evidence
 
-Method: `diagnostics/zstd_gradient_probe.py` with your `zae/losses.py` unchanged, 256² real
+Method: `zstd_gradient_probe.py` with your `zae/losses.py` unchanged, 256² real
 training crops, the frozen v3 quantizer, λ = 0.001, σ = 1 symbol, K = 4. Two model states: the
 trained **v3** checkpoint (step 29k) and the **seeded initialization** (step 0) that
-`configs/zstd.yaml` actually starts from. Each image's latent has **16,384** values. Raw
-output: `diagnostics/zstd_gradient_probe_{v3,init}.json`.
+`experiments/zstd_finite_difference/config.yaml` actually starts from. Each image's latent has **16,384** values. Raw
+output: `probes/zstd_gradient_probe_{v3,init}.json`.
 
 | Measurement (mean of 4 images) | v3 (step 29k) | init (step 0) | Reading |
 |---|---|---|---|
@@ -166,7 +168,7 @@ rounding. Applied identically to A and B, it keeps A a pure reconstruction-loss 
 
 ### 4.4 Evaluation, without extra machinery
 - Evaluate A and B with **the same frozen quantizer**
-  (`quantization.calibration_file=results/baseline_v3/evaluation/quantization.json`), not per-model
+  (`quantization.calibration_file=experiments/baseline_v3/evaluation/quantization.json`), not per-model
   recalibration.
 - **Gain criterion (cahier §4):** if a B point is both smaller and at least as good as A,
   the gain is established directly.
@@ -209,9 +211,9 @@ and your tests intact.
 
 ```bash
 gh release download baseline-v3 -R OussemaBenAmeur/Zstd-Optimized-Autoencoder && sha256sum -c SHA256SUMS
-python diagnostics/zstd_gradient_probe.py --checkpoint baseline_v3_best_step29000.pt \
-    --calibration results/baseline_v3/evaluation/quantization.json --output probe_v3.json
+python experiments/zstd_finite_difference/zstd_gradient_probe.py --checkpoint baseline_v3_best_step29000.pt \
+    --calibration experiments/baseline_v3/evaluation/quantization.json --output probe_v3.json
 ```
 For the step-0 numbers, the same script runs on a checkpoint whose `model` weights come from
 `AutoEncoder(**model_config)` after `torch.manual_seed(0)`, which is the initialization
-`configs/zstd.yaml` trains from.
+`experiments/zstd_finite_difference/config.yaml` trains from.

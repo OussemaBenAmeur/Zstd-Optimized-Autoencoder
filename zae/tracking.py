@@ -78,8 +78,9 @@ def log_context(cfg, out, data_manifest, kind, device):
         return result.stdout.strip() if result.returncode == 0 else "unavailable"
 
     # Include untracked source files: the initial implementation may not be committed yet.
-    sources = [Path("train.py"), Path("evaluate.py"), Path("requirements.txt")]
+    sources = [Path(name) for name in ("train.py", "evaluate.py", "jpeg_reference.py", "requirements.txt")]
     sources += sorted(Path("zae").glob("*.py")) + sorted(Path("configs").glob("*.yaml"))
+    sources += sorted(Path("experiments").glob("*/config.yaml"))
     source_hashes = {p.as_posix(): sha256(p) for p in sources if p.is_file()}
     environment = {
         "python": platform.python_version(), "platform": platform.platform(),

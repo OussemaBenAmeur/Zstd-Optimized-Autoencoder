@@ -1,22 +1,16 @@
-# Baseline experiment file map
+# Pipeline file map
 
-All paths below are relative to the project root. The best recorded baseline is
-[`results/baseline_v3`](../results/baseline_v3/README.md); trained weights are not included.
-Smoke outputs are pipeline verification only.
+The [experiment index](../README.md#experiments) links to the canonical settings,
+recorded results, and reproduction commands for each run. Generated runs go to
+`outputs/` and MLflow.
 
-## Experiment scope
+## Experiment workflow
 
-Two configurations exist: **baseline** (`configs/config.yaml`) and **smoke verification**
-(`configs/smoke.yaml`). The baseline plan is **train → review validation reconstruction →
-evaluate only when quality is acceptable**, with separate linked training and evaluation
-MLflow records. **Training and in-training validation use continuous
-float32 latents. Quantization and Zstd happen only during evaluation.**
-That evaluation compares four storage conditions using the same checkpoint:
-float32 or int8, each without or with Zstd. Quantization-aware reconstruction and
-pretrained-codec benchmarks remain future work.
-The separate [`configs/zstd.yaml`](../configs/zstd.yaml) inherits v3 and changes only
-the training loss to MSE plus measured int8 + Zstd file bpp, with Gaussian finite-difference
-gradients. Its model forward pass, validation, and evaluation follow v3 unchanged.
+Run training, review validation reconstructions, then evaluate a saved checkpoint
+in a separate run. The reconstruction baselines use continuous latents in training.
+The finite-difference experiment adds a measured Zstd size penalty while keeping
+that forward pass. The A/B experiment simulates quantization during training and
+uses the frozen v3 quantizer to measure stored int8 + Zstd files.
 
 ## Dataset
 
@@ -26,7 +20,7 @@ Source: [official DIV2K dataset page](https://data.vision.ee.ethz.ch/cvl/DIV2K/)
 - [Validation images — DIV2K_valid_HR.zip](https://data.vision.ee.ethz.ch/cvl/DIV2K/DIV2K_valid_HR.zip): 100 high-resolution images reserved for our final testing.
 
 Download the **HR** archives; the low-resolution variants are not used by this project.
-Local folder locations are listed in [README.md](../README.md) and configured in `configs/config.yaml`.
+Local folder locations are listed in [README.md](../README.md) and configured in [the shared defaults](../experiments/baseline_5k/config.yaml).
 All 800 training-source images are stored together in `Datasets/DIV2K_train_HR/`;
 the config selects 20 of them for validation without moving or copying them.
 Validation selects checkpoints and guides tuning; the 100 images in
@@ -66,13 +60,14 @@ are explained in the table below; they support the pipeline rather than add proc
 
 | File | What it does |
 |---|---|
-| [`configs/config.yaml`](../configs/config.yaml) | Main Hydra configuration: dataset split, architecture, training, early stopping, validation/previews, quantization, Zstd, evaluation, and MLflow settings. Sets a 5,000-step cap. |
+| [`experiments/baseline_5k/config.yaml`](../experiments/baseline_5k/config.yaml) | Shared Hydra defaults for data, model, training, validation, codec, evaluation, and tracking. Defines the 5,000-step baseline. |
 | [`configs/smoke.yaml`](../configs/smoke.yaml) | Smaller model and two training updates, with early stopping disabled. In-training validation uses all 20 held-out images as 32×32 crops; separate evaluation uses two crops. |
-| [`configs/zstd.yaml`](../configs/zstd.yaml) | V3 configuration with only the size-loss settings added. |
-| [`zae/losses.py`](../zae/losses.py) | Measures actual int8 + Zstd file size and estimates size gradients using paired Gaussian probes. |
+| [`configs/`](../configs/) | Hydra entry points for the default run and named experiments. |
+| [`zae/losses.py`](../zae/losses.py) | Measures actual int8 + Zstd file sizes and provides both the finite-difference estimator and the differentiable entropy penalty. |
 | [`configs/__init__.py`](../configs/__init__.py) | Makes the configuration folder importable so Hydra also works when entry points are imported. |
-| [`train.py`](../train.py) | Trains and validates with continuous latents, saves best/latest checkpoints and validation preview pairs, applies early stopping, supports resume, and logs to MLflow. Final evaluation is a separate step after quality review. |
+| [`train.py`](../train.py) | Trains and validates each configured experiment, saves best/latest checkpoints and validation preview pairs, applies early stopping, supports resume, and logs to MLflow. Final evaluation is a separate step after quality review. |
 | [`evaluate.py`](../evaluate.py) | Evaluation entry point. Loads a checkpoint, evaluates float32 and quantized latents before/after Zstd, and saves per-image measurements, summaries, latent files, and reconstructed PNGs. Calibrates quantization using training images. |
+| [`jpeg_reference.py`](../jpeg_reference.py) | Measures JPEG sizes and reconstruction quality on the same images. |
 | [`zae/model.py`](../zae/model.py) | Defines the agreed residual convolutional autoencoder and PixelShuffle decoder. |
 | [`zae/data.py`](../zae/data.py) | Loads RGB images, creates the fixed train/validation/test split, hashes dataset contents, and generates reproducible training crops. |
 | [`zae/metrics.py`](../zae/metrics.py) | Calculates PSNR and SSIM; rounds reconstructions to RGB8 and pads inputs for the encoder. |

@@ -1,6 +1,7 @@
 """Versioned latent files; sizes include the header and decoder side information."""
 import json
 import struct
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -8,6 +9,16 @@ import zstandard as zstd
 
 
 PREFIX = struct.Struct("<4sBI")  # magic, compressed flag, JSON header length
+
+
+def calibration_path(value):
+    """Resolve the original v3 calibration path used in saved configurations."""
+    path = Path(value).expanduser()
+    legacy_path = Path("results/baseline_v3/evaluation/quantization.json")
+    project = Path(__file__).resolve().parents[1]
+    if path in (legacy_path, project / legacy_path) and not path.exists():
+        return project / "experiments/baseline_v3/evaluation/quantization.json"
+    return path
 
 
 def compressor(cfg):

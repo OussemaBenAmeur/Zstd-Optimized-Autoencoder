@@ -105,6 +105,14 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_resume(checkpoint, self.cfg, {"id": "changed"})
 
+    def test_resume_accepts_older_baseline_defaults(self):
+        saved = OmegaConf.to_container(self.cfg, resolve=True)
+        for key in ("skip_update_grad_norm", "init_checkpoint", "quantization_noise"):
+            saved["training"].pop(key)
+        saved["validation"].pop("save_examples")
+        checkpoint = {"config": saved, "manifest": {"id": "same"}}
+        check_resume(checkpoint, self.cfg, checkpoint["manifest"])
+
     def test_summary_uses_total_bytes_and_total_pixels(self):
         rows = []
         for side, size in [(10, 100), (20, 200)]:
