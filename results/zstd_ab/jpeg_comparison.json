@@ -1,0 +1,42 @@
+{
+  "A_lambda0": {
+    "source": "outputs/eval_ft_A_lambda0/2026-11-28_21-48-30-542148/summary.json",
+    "bpp": 1.5698724471511543,
+    "psnr_mean": 33.09100959777832,
+    "ssim_mean": 0.9176206248998642,
+    "jpeg_psnr_at_same_bpp": 35.76461727148362,
+    "psnr_gap_db": -2.6736076737053054,
+    "jpeg_bpp_at_same_psnr": 0.9324669290417098,
+    "bits_ratio_vs_jpeg": 1.6835690342010328
+  },
+  "B_lambda0.0003": {
+    "source": "outputs/eval_ft_B_lambda0.0003/2026-11-28_22-19-08-112980/summary.json",
+    "bpp": 0.9826738691331813,
+    "psnr_mean": 32.760148487091065,
+    "ssim_mean": 0.9113683986663819,
+    "jpeg_psnr_at_same_bpp": 33.335333429279515,
+    "psnr_gap_db": -0.5751849421884501,
+    "jpeg_bpp_at_same_psnr": 0.8701268151432464,
+    "bits_ratio_vs_jpeg": 1.1293455758760942
+  },
+  "B_lambda0.001": {
+    "source": "outputs/eval_ft_B_lambda0.001/2026-11-28_22-00-11-841428/summary.json",
+    "bpp": 0.7352421111207054,
+    "psnr_mean": 31.8153830909729,
+    "ssim_mean": 0.8980478566884994,
+    "jpeg_psnr_at_same_bpp": 31.98994124875098,
+    "psnr_gap_db": -0.1745581577780797,
+    "jpeg_bpp_at_same_psnr": 0.7059355291201233,
+    "bits_ratio_vs_jpeg": 1.0415145304233515
+  },
+  "B_lambda0.003": {
+    "source": "outputs/eval_ft_B_lambda0.003/2026-11-28_22-33-16-779940/summary.json",
+    "bpp": 0.5998654264111885,
+    "psnr_mean": 30.03896947860718,
+    "ssim_mean": 0.8660025876760483,
+    "jpeg_psnr_at_same_bpp": 31.056962696568434,
+    "psnr_gap_db": -1.017993217961255,
+    "jpeg_bpp_at_same_psnr": 0.48229710486816957,
+    "bits_ratio_vs_jpeg": 1.2437674212768806
+  }
+}

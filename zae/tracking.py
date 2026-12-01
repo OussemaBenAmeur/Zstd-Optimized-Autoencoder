@@ -1,6 +1,7 @@
 import hashlib
 import importlib.metadata
 import json
+import math
 import platform
 import random
 import subprocess
@@ -69,7 +70,7 @@ def log_context(cfg, out, data_manifest, kind, device):
     OmegaConf.save(OmegaConf.create(resolved), out / "config.yaml")
     write_json(out / "split_manifest.json", data_manifest)
     packages = {}
-    for package in ["torch", "numpy", "Pillow", "hydra-core", "omegaconf", "mlflow", "zstandard"]:
+    for package in ["torch", "numpy", "Pillow", "hydra-core", "omegaconf", "mlflow", "zstandard", "matplotlib"]:
         packages[package] = importlib.metadata.version(package)
 
     def git(*args):
@@ -107,17 +108,51 @@ def log_context(cfg, out, data_manifest, kind, device):
 def validate_config(cfg):
     EarlyStopping(**OmegaConf.to_container(cfg.training.early_stopping))
     expected = {
-        "training.optimizer": "adam", "training.scheduler": "cosine", "training.loss": "mse",
+        "training.optimizer": "adam", "training.scheduler": "cosine",
         "validation.checkpoint_metric": "psnr", "validation.checkpoint_mode": "max",
-        "runtime.precision": "float32", "quantization.scheme": "uniform_symmetric_per_channel",
+        "quantization.scheme": "uniform_symmetric_per_channel",
         "quantization.dtype": "int8", "serialization.format_version": 1,
         "serialization.float_dtype": "float32", "serialization.layout": "CHW",
         "serialization.byte_order": "little", "zstd.dictionary": None,
         "evaluation.padding_mode": "replicate", "evaluation.image_rounding": "uint8",
     }
+    if cfg.runtime.precision not in ("float32", "bfloat16_mixed"):
+        raise ValueError("runtime.precision: only 'float32' or 'bfloat16_mixed' (training only) is implemented")
+    limit = cfg.training.skip_update_grad_norm
+    if limit is not None and (isinstance(limit, bool) or not isinstance(limit, (int, float)) or not limit > 0):
+        raise ValueError("training.skip_update_grad_norm must be positive or null")
+    for key in ["data.cache_images", "runtime.cudnn_benchmark", "runtime.channels_last", "runtime.compile"]:
+        if not isinstance(OmegaConf.select(cfg, key), bool):
+            raise ValueError(f"{key} must be true or false")
+    size = cfg.quantization.calibration_crop_size
+    if size is not None and (isinstance(size, bool) or not isinstance(size, int) or size < 1):
+        raise ValueError("quantization.calibration_crop_size must be a positive integer or null (full images)")
     for key, value in expected.items():
         if OmegaConf.select(cfg, key) != value:
             raise ValueError(f"{key}: only {value!r} is implemented")
+    if not isinstance(OmegaConf.select(cfg, "training.quantization_noise", default=False), bool):
+        raise ValueError("training.quantization_noise must be true or false")
+    if OmegaConf.select(cfg, "training.quantization_noise", default=False) and cfg.training.loss != "mse_zstd":
+        raise ValueError("training.quantization_noise needs the frozen quantizer of training.loss=mse_zstd")
+    multipliers = OmegaConf.select(cfg, "quantization.step_multipliers", default=[1.0])
+    if not multipliers or any(isinstance(m, bool) or not isinstance(m, (int, float)) or not m > 0 for m in multipliers):
+        raise ValueError("quantization.step_multipliers must be a nonempty list of positive numbers")
+    if cfg.training.loss not in ("mse", "mse_zstd"):
+        raise ValueError("training.loss must be mse or mse_zstd")
+    if cfg.training.loss == "mse_zstd":
+        for key in ("lambda_rate", "perturbation_symbols"):
+            value = OmegaConf.select(cfg, f"training.zstd_loss.{key}")
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not math.isfinite(value) or value < 0 or (key == "perturbation_symbols" and value == 0)):
+                raise ValueError(f"training.zstd_loss.{key} has an invalid value")
+        directions = OmegaConf.select(cfg, "training.zstd_loss.directions")
+        if isinstance(directions, bool) or not isinstance(directions, int) or directions < 1:
+            raise ValueError("training.zstd_loss.directions must be a positive integer")
+        if OmegaConf.select(cfg, "training.zstd_loss.gradient", default="finite_difference") not in (
+                "finite_difference", "entropy"):
+            raise ValueError("training.zstd_loss.gradient must be finite_difference or entropy")
+        if not OmegaConf.select(cfg, "training.zstd_loss.calibration_file"):
+            raise ValueError("training.zstd_loss.calibration_file is required")
     for key in ["training.batch_size", "training.max_steps", "validation.every_steps",
                 "validation.batch_size", "tracking.log_every_steps", "runtime.cpu_threads"]:
         if OmegaConf.select(cfg, key) < 1:
@@ -141,5 +176,12 @@ def validate_config(cfg):
         raise ValueError("Evaluation split must be validation or test")
     if cfg.evaluation.max_images is not None and cfg.evaluation.max_images < 1:
         raise ValueError("max_images must be positive or null")
+    for key in ["tracking.reconstruction_samples", "evaluation.plot_samples"]:
+        value = OmegaConf.select(cfg, key)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f"{key} must be a nonnegative integer")
+    for key in ["tracking.plots", "tracking.system_metrics"]:
+        if not isinstance(OmegaConf.select(cfg, key), bool):
+            raise ValueError(f"{key} must be true or false")
     if not 0 <= cfg.evaluation.png_compress_level <= 9:
         raise ValueError("PNG compression level must be between 0 and 9")

@@ -5,12 +5,16 @@ training curves, checkpoints, and evaluation artifacts.
 
 ## Current scope
 
-The baseline is untrained; completed runs are pipeline verification only.
+The best recorded baseline is [v3](results/baseline_v3/README.md): **33.05 dB PSNR,
+0.916 SSIM, 1.531 bpp** for int8 + Zstd on 100 full-resolution test images.
+Its trained weights are not included in Git.
 
 | Configuration | Training | Evaluation |
 |---|---|---|
 | `configs/config.yaml` | One baseline, up to 5,000 updates, then review validation quality | After review, one saved checkpoint on 100 full-resolution test images |
 | `configs/smoke.yaml` | Two updates with a smaller model; early stopping disabled | Two 32×32 validation crops; verification only |
+| `configs/baseline_v3.yaml` | Best baseline, 30,000-step cap | Four storage conditions on 100 full-resolution test images |
+| `configs/zstd.yaml` | V3 with only the training loss changed | The same v3 evaluation pipeline |
 
 An accepted baseline requires **one training run and one evaluation run** in MLflow.
 First review the training run's validation PSNR, SSIM, and saved reconstruction examples.
@@ -18,8 +22,60 @@ Final evaluation is a separate, manually launched step after that quality review
 Training and in-training validation use continuous float32 latents. **Quantization and
 Zstd are applied only by `evaluate.py`**; `quantization.enabled` controls that evaluation
 branch. The same checkpoint supplies all four storage conditions: float32/int8, each
-without/with Zstd. Quantization-aware training, Zstd-aware training, and pretrained-codec
-benchmarks are future work.
+without/with Zstd. Quantization-aware reconstruction and pretrained-codec benchmarks
+remain future work. The Zstd-size experiment below changes only the training loss.
+
+## Actual Zstd-size loss
+
+`configs/zstd.yaml` inherits v3's architecture, model forward pass, crop stream,
+optimizer, schedule, bf16/compilation settings, validation, and checkpoint selection.
+The decoder receives the original **continuous latent**. The training objective is:
+
+```text
+loss = reconstruction_MSE + lambda_rate * actual_Zstd_bpp
+actual_Zstd_bpp = mean_i(8 * Zstd_latent_file_bytes_i / input_pixels_i)
+```
+
+For the size term only, each image's latent is copied, quantized to int8 with the
+reference scales in `results/baseline_v3/evaluation/quantization.json`, and passed
+through the existing `zae.codec.serialize` with Zstd. Complete file bytes include
+the existing metadata. Larger files directly increase the loss; there are no entropy,
+smoothness, or overflow proxy terms and no quantization-aware reconstruction.
+The reference scales are a loss parameter under `training.zstd_loss`; they do not
+change v3's evaluation calibration settings.
+
+Zstd is discrete, so backward uses **two-point Gaussian finite differences** of
+actual compressed sizes. With `u = z / scales`, perturbations `e ~ N(0,I)`, and
+`f(u)` the measured file bpp, the estimator averages:
+
+```text
+gradient_z ≈ (f(u + sigma*e) - f(u - sigma*e)) * e / (2*sigma*scales)
+```
+
+The forward value is the measured unperturbed size. The estimated gradient targets
+its Gaussian-smoothed size; it is not an exact derivative of discrete Zstd bytes.
+This is a [Gaussian random-search estimator](https://proceedings.mlr.press/v162/gao22f.html).
+Defaults: `lambda_rate=0.001`, `perturbation_symbols=1.0`, `directions=4`. Each image
+requires one compression for the value and eight probe compressions for backward.
+Sampling uses the torch RNG already saved by v3, preserving interrupted-run resume.
+The estimator has sampling variance and smoothing bias; compression gains require
+actual rate–distortion evaluation. Loss and measured bpp are logged separately from MSE.
+
+```bash
+python train.py --config-name zstd runtime.device=cuda
+python evaluate.py --config-name zstd evaluation.checkpoint=/path/to/best.pt
+```
+
+For a matched comparison using the same quantizer as the size term, use v3's
+existing evaluation option for both the baseline and the new model:
+
+```bash
+python evaluate.py --config-name zstd evaluation.checkpoint=/path/to/best.pt quantization.calibration_file=results/baseline_v3/evaluation/quantization.json
+```
+
+`training.zstd_loss.lambda_rate=0` retains v3's reconstruction MSE and gradients.
+Training starts from v3's seeded initialization; this configuration does not load
+the absent trained v3 checkpoint.
 
 See the [file map and pipeline diagram](documentation/file-map.md) for each file's role.
 

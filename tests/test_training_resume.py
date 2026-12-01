@@ -19,7 +19,10 @@ class ResumeIntegrationTest(unittest.TestCase):
     def test_early_stopping_and_interrupted_patience_match_uninterrupted(self):
         self.check_continuation(early_stopping=True)
 
-    def check_continuation(self, early_stopping):
+    def test_actual_zstd_size_loss_resumes_exactly(self):
+        self.check_continuation(early_stopping=False, zstd=True)
+
+    def check_continuation(self, early_stopping, zstd=False):
         project = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory(prefix="zae-resume-") as temporary:
             root = Path(temporary)
@@ -39,6 +42,20 @@ class ResumeIntegrationTest(unittest.TestCase):
             if early_stopping:
                 common += ["training.max_steps=8", "training.early_stopping.enabled=true",
                            "training.early_stopping.patience=2", "tracking.log_every_steps=4"]
+            if zstd:
+                from hydra import compose, initialize_config_dir
+                from zae.data import manifest
+                with initialize_config_dir(version_base="1.3", config_dir=str(project / "configs")):
+                    cfg = compose(config_name="smoke", overrides=common[2:8])
+                calibration = {"scheme": cfg.quantization.scheme, "dtype": "int8", "qmax": 127,
+                               "scales": [0.01] * 4, "dataset_id": manifest(cfg)["dataset_id"]}
+                path = root / "quantization.json"
+                path.write_text(json.dumps(calibration))
+                common += ["training.loss=mse_zstd", "tracking.log_every_steps=2",
+                           "+training.zstd_loss.lambda_rate=0.001",
+                           f"+training.zstd_loss.calibration_file={path}",
+                           "+training.zstd_loss.qmax=127", "+training.zstd_loss.codec=${zstd}",
+                           "+training.zstd_loss.perturbation_symbols=1.0", "+training.zstd_loss.directions=2"]
             environment = {**os.environ, "MLFLOW_DISABLE_AGENT_HINT": "1"}
 
             def run(command, output, extra=()):
@@ -82,6 +99,11 @@ train.save_checkpoint = save_and_interrupt
             self.assertTrue((root / "resumed" / "best.pt").exists())
             self.assertEqual(full_checkpoint["early_stopping"], resumed_checkpoint["early_stopping"])
             self.assertEqual(full_checkpoint["step"], 3 if early_stopping else 2)
+            if zstd:
+                self.assertGreater(interrupted_checkpoint["training_log_state"]["zstd_bpp_sum"], 0)
+                row = next(r for r in resumed_checkpoint["history"] if "train_zstd_bpp" in r)
+                self.assertAlmostEqual(row["train_loss"], row["train_mse"] + 0.001 * row["train_zstd_bpp"])
+                self.assertNotIn("quantization_calibration", resumed_checkpoint)
             for output in ["full", "resumed"]:
                 summary = json.loads((root / output / "training_summary.json").read_text())
                 self.assertEqual(summary["steps"], 3 if early_stopping else 2)

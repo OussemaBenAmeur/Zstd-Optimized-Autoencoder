@@ -1,7 +1,8 @@
 # Baseline experiment file map
 
-All paths below are relative to the project root. The baseline is still untrained;
-the existing smoke outputs come from small pipeline verification runs.
+All paths below are relative to the project root. The best recorded baseline is
+[`results/baseline_v3`](../results/baseline_v3/README.md); trained weights are not included.
+Smoke outputs are pipeline verification only.
 
 ## Experiment scope
 
@@ -11,8 +12,11 @@ evaluate only when quality is acceptable**, with separate linked training and ev
 MLflow records. **Training and in-training validation use continuous
 float32 latents. Quantization and Zstd happen only during evaluation.**
 That evaluation compares four storage conditions using the same checkpoint:
-float32 or int8, each without or with Zstd. Quantization-aware training, Zstd-aware
-training, and pretrained-codec benchmarks are future work.
+float32 or int8, each without or with Zstd. Quantization-aware reconstruction and
+pretrained-codec benchmarks remain future work.
+The separate [`configs/zstd.yaml`](../configs/zstd.yaml) inherits v3 and changes only
+the training loss to MSE plus measured int8 + Zstd file bpp, with Gaussian finite-difference
+gradients. Its model forward pass, validation, and evaluation follow v3 unchanged.
 
 ## Dataset
 
@@ -64,6 +68,8 @@ are explained in the table below; they support the pipeline rather than add proc
 |---|---|
 | [`configs/config.yaml`](../configs/config.yaml) | Main Hydra configuration: dataset split, architecture, training, early stopping, validation/previews, quantization, Zstd, evaluation, and MLflow settings. Sets a 5,000-step cap. |
 | [`configs/smoke.yaml`](../configs/smoke.yaml) | Smaller model and two training updates, with early stopping disabled. In-training validation uses all 20 held-out images as 32×32 crops; separate evaluation uses two crops. |
+| [`configs/zstd.yaml`](../configs/zstd.yaml) | V3 configuration with only the size-loss settings added. |
+| [`zae/losses.py`](../zae/losses.py) | Measures actual int8 + Zstd file size and estimates size gradients using paired Gaussian probes. |
 | [`configs/__init__.py`](../configs/__init__.py) | Makes the configuration folder importable so Hydra also works when entry points are imported. |
 | [`train.py`](../train.py) | Trains and validates with continuous latents, saves best/latest checkpoints and validation preview pairs, applies early stopping, supports resume, and logs to MLflow. Final evaluation is a separate step after quality review. |
 | [`evaluate.py`](../evaluate.py) | Evaluation entry point. Loads a checkpoint, evaluates float32 and quantized latents before/after Zstd, and saves per-image measurements, summaries, latent files, and reconstructed PNGs. Calibrates quantization using training images. |

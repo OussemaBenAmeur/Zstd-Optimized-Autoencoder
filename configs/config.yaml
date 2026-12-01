@@ -14,6 +14,8 @@ data:
   split_seed: 0
   crop_size: 256
   horizontal_flip: true
+  # Decode training PNGs once into RAM (~6.7 GB for DIV2K); crops are identical either way.
+  cache_images: false
 
 model:
   name: residual_ae
@@ -31,8 +33,14 @@ training:
   warmup_steps: 250
   minimum_learning_rate: 0.000001
   gradient_clip: 1.0
+  # Skip (do not apply) an update whose pre-clip gradient norm exceeds this; null disables.
+  skip_update_grad_norm: null
   loss: mse
   resume_checkpoint: null
+  # Weights only (fresh optimizer/schedule): the common checkpoint for fine-tuning A and B.
+  init_checkpoint: null
+  # Decoder input z + step * U(-1/2, 1/2) with the frozen loss quantizer (needs loss mse_zstd).
+  quantization_noise: false
   early_stopping:
     enabled: true
     # Count validation checks, not optimizer steps.
@@ -50,7 +58,12 @@ validation:
 
 runtime:
   device: auto
+  # float32, or bfloat16_mixed (training forward pass only; validation/evaluation stay float32).
   precision: float32
+  cudnn_benchmark: false
+  channels_last: false
+  # torch.compile for the training forward pass only.
+  compile: false
   num_workers: 4
   cpu_threads: 4
 
@@ -62,8 +75,11 @@ quantization:
   # Reuse this file for future matched A/B comparisons.
   calibration_file: null
   calibration_images: 20
+  # null calibrates on whole images.
   calibration_crop_size: 256
   calibration_percentile: 99.9
+  # Extra evaluation branches int8_x<m> with step = scale * m (1 = the calibrated step only).
+  step_multipliers: [1.0]
 
 serialization:
   format_version: 1
@@ -88,12 +104,28 @@ evaluation:
   png_compress_level: 6
   save_reconstructions: true
   save_latent_files: true
+  # Test images shown as center-crop comparisons in plots/samples.png.
+  plot_samples: 3
+
+jpeg:
+  # Reference codec measured on the same split by jpeg_reference.py.
+  qualities: [5, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90, 95]
+  subsampling: "4:2:0"
+  optimize: true
+  # Evaluation summary.json files to place on the JPEG curve: {label: path}.
+  compare: {}
 
 tracking:
   uri: ${oc.env:MLFLOW_TRACKING_URI,sqlite:///mlflow.db}
   artifact_location: null
   experiment_name: zstd_autoencoder
   log_every_steps: 100
+  # CPU/GPU utilisation and memory sampled by MLflow in the background.
+  system_metrics: true
+  # Training curves and reconstruction grids refresh at every validation.
+  plots: true
+  # Validation crops shown in plots/reconstructions/step_*.png.
+  reconstruction_samples: 3
 
 hydra:
   job:
