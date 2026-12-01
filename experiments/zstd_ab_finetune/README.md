@@ -106,7 +106,7 @@ To regenerate the plotted comparison from the committed test summaries:
 ```bash
 experiment_dir=experiments/zstd_ab_finetune
 python "$experiment_dir/ab_curves.py" --out outputs/ab_curves.png \
-  --jpeg experiments/jpeg_reference/evaluation/jpeg_summary.json \
+  --jpeg experiments/references/jpeg/evaluation/jpeg_summary.json \
   "A_lambda0=$experiment_dir/ft_A_lambda0/test_summary.json" \
   "B_lambda0.0003=$experiment_dir/ft_B_lambda0.0003/test_summary.json" \
   "B_lambda0.001=$experiment_dir/ft_B_lambda0.001/test_summary.json" \

@@ -24,7 +24,7 @@ Same machine (RTX 4060 Laptop GPU) and dataset (`dataset_id` `23e6a8fc4190…`) 
 
 - v3 gains **+5.6 dB over v1** with files 10% smaller. Its PSNR matches JPEG at quality ≈ 58,
   which needs 0.92 bpp, so v3 uses 1.66× JPEG's bits for the same PSNR. JPEG reference: Pillow, 4:2:0, optimized Huffman
-  tables, same images and metrics ([shared JPEG reference](../jpeg_reference/README.md)).
+  tables, same images and metrics ([shared JPEG reference](../references/jpeg/README.md)).
 - Quantization costs 0.042 dB on average (float32: 33.09 dB), at most 0.26 dB on one image.
   Clipping is at most 0.046% per channel.
 - Per-image int8 PSNR ranges from 22.7 to 45.6 dB.

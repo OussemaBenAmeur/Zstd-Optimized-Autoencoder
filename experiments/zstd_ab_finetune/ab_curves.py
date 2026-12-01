@@ -9,7 +9,7 @@ A gain counts only where B's point lies inside A's measured range and beats A's 
 
     python experiments/zstd_ab_finetune/ab_curves.py --out experiments/zstd_ab_finetune/ab_curves.png \
         A=outputs/.../summary.json B_lambda0.001=outputs/.../summary.json \
-        [--jpeg experiments/jpeg_reference/evaluation/jpeg_summary.json]
+        [--jpeg experiments/references/jpeg/evaluation/jpeg_summary.json]
 """
 import argparse
 import json

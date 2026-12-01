@@ -10,5 +10,5 @@ The recorded [configuration](evaluation/config.yaml), [per-image measurements](e
 and [summary curve](evaluation/jpeg_summary.json) are saved here. The shared entry point and
 current JPEG defaults live at the paths below.
 
-- [JPEG measurement script](../../jpeg_reference.py)
-- [Shared dataset and JPEG settings](../baseline_5k/config.yaml)
+- [JPEG measurement script](../../../jpeg_reference.py)
+- [Shared dataset and JPEG settings](../../baseline_5k/config.yaml)

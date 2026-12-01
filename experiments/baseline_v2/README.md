@@ -37,7 +37,7 @@ sha256 `19bc025d5443…`; MLflow training run `85ce892d05b6431f9794d444ac0210bc`
 
 JPEG curve: Pillow/libjpeg, 4:2:0 chroma subsampling, optimized Huffman tables, quality
 5–95, same images and metrics as the autoencoder
-([the shared JPEG reference](../jpeg_reference/README.md), produced by `jpeg_reference.py`).
+([the shared JPEG reference](../references/jpeg/README.md), produced by `jpeg_reference.py`).
 
 ## What each change contributed
 
@@ -89,6 +89,6 @@ Throughput: ~142 crops/s with 0% data wait (v1: ~40 crops/s with 35–40% wait).
 
 `training/`: config, history, performance, summary, log, model summary · `evaluation/`: v2 test
 summary, per-image CSV, `quantization.json`, latent statistics, log, plots ·
-`v1_recalibrated/`: v1 checkpoint evaluated with v2 calibration · [`jpeg_reference/`](../jpeg_reference/README.md): shared JPEG
+`v1_recalibrated/`: v1 checkpoint evaluated with v2 calibration · [JPEG reference](../references/jpeg/README.md): shared JPEG
 per-image CSV and curve · `jpeg_comparison.png/.json`: all baselines against JPEG
 (`python -m zae.plots jpeg <jpeg_summary.json> <out.png> label=<summary.json> ...`).

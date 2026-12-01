@@ -1,8 +1,9 @@
 # Pipeline file map
 
-The [experiment index](../README.md#experiments) links to the canonical settings,
-recorded results, and reproduction commands for each run. Generated runs go to
-`outputs/` and MLflow.
+The [training and evaluation guide](usage.md) lists the experiment presets and reproduction
+commands. The [best runs](../experiments/best/README.md) page links to the current baseline
+and fine-tuned selections. Shared benchmark measurements live under
+[references](../experiments/references/README.md). Generated runs go to `outputs/` and MLflow.
 
 ## Experiment workflow
 
@@ -20,7 +21,8 @@ Source: [official DIV2K dataset page](https://data.vision.ee.ethz.ch/cvl/DIV2K/)
 - [Validation images — DIV2K_valid_HR.zip](https://data.vision.ee.ethz.ch/cvl/DIV2K/DIV2K_valid_HR.zip): 100 high-resolution images reserved for our final testing.
 
 Download the **HR** archives; the low-resolution variants are not used by this project.
-Local folder locations are listed in [README.md](../README.md) and configured in [the shared defaults](../experiments/baseline_5k/config.yaml).
+The [setup guide](usage.md#setup) lists the local dataset paths. The
+[shared defaults](../experiments/baseline_5k/config.yaml) configure them.
 All 800 training-source images are stored together in `Datasets/DIV2K_train_HR/`;
 the config selects 20 of them for validation without moving or copying them.
 Validation selects checkpoints and guides tuning; the 100 images in
@@ -79,7 +81,8 @@ are explained in the table below; they support the pipeline rather than add proc
 | [`tests/test_early_stopping.py`](../tests/test_early_stopping.py) | Checks patience, improvement thresholds, disabled stopping, invalid settings, and restoration of stopping state. |
 | [`tests/test_training_resume.py`](../tests/test_training_resume.py) | Uses tiny synthetic jobs to verify exact CPU resume, early stopping, final metrics, MLflow stop records, and step-cap behavior. |
 | [`requirements.txt`](../requirements.txt) | Lists the Python dependencies and supported version ranges. |
-| [`README.md`](../README.md) | Explains setup, commands, outputs, and the measurement protocol. |
+| [`README.md`](../README.md) | Shows the main result and links to the experiment reports. |
+| [`documentation/usage.md`](usage.md) | Explains setup, commands, outputs, and the measurement protocol. |
 | [`.gitignore`](../.gitignore) | Keeps datasets, environments, caches, generated results, and local MLflow storage out of Git. |
 | [`documentation/file-map.md`](file-map.md) | This map. |
 | [`documentation/pipeline.svg`](pipeline.svg) | Standalone pipeline image; displays without a Mermaid renderer or network access. |
