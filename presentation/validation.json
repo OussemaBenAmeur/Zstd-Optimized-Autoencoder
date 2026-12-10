@@ -1,18 +1,17 @@
 {
-  "source_commit": "568e2faca0aeda6bd7469581ef9d1386022b2db1",
-  "slide_count": 17,
-  "pdf_page_count": 17,
-  "embedded_notes": 17,
+  "source_commit": "0e8fad1ee92717fb1662b6da1f095f3bf444e2e3",
+  "slide_count": 20,
+  "pdf_page_count": 20,
+  "embedded_notes": 20,
   "boundaries": "passed",
   "pinned_local_sources": "all exist at cited commit",
   "new_experiment_slides": [
     13,
-    14,
-    15
+    14
   ],
-  "visual_review": "Revised objective and comparison slides checked individually in rendered PDF; remaining layouts preserved from the reviewed deck.",
+  "visual_review": "Three new image-comparison slides reviewed individually in rendered PDF; corrected portrait trial label.",
   "background": "white on all slides",
-  "new_experiment": "Actual Zstd byte-count loss with estimated finite-difference backward; no entropy proxy.",
+  "new_experiment": "Measured Zstd file-size loss with an estimated finite-difference backward; no entropy proxy.",
   "metrics_checked": {
     "A_bpp": 1.5399712341546583,
     "B_bpp": 1.4231778386166658,
@@ -20,13 +19,30 @@
   },
   "artifacts": {
     "Zstd_Optimized_Autoencoder_ENISo.pptx": {
-      "bytes": 513240,
-      "sha256": "ed069b42de83c5ae1216b29148b58df1825f0f16f383d4924ae06d3f71e69bc4"
+      "bytes": 4250818,
+      "sha256": "ce3fca9f317919fcc10817b91704103bb31a23d3c8753346035331da10754ba7"
     },
     "Zstd_Optimized_Autoencoder_ENISo.pdf": {
-      "bytes": 824410,
-      "sha256": "31933da383434a566f61e02b753e1791476b1175aaf492ff5fef6a94cd24c740"
+      "bytes": 1482054,
+      "sha256": "64530c7926d76a8ada2b935cd230b33ee0192734bb21442ca253992c801e8c3f"
     }
   },
-  "focus": "Measured Zstd size and reconstruction quality; latent histogram slide and soft-binning explanation removed."
+  "focus": "Original, reconstruction and shared-scale RGB error; measured Zstd file size versus reconstruction quality.",
+  "visual_comparison_slides": [
+    15,
+    16,
+    17
+  ],
+  "visual_assets": {
+    "source_images": 3,
+    "reconstructions": 6,
+    "error_maps": 6,
+    "crop_size": 384,
+    "shared_error_range_rgb8": [
+      0,
+      32
+    ],
+    "full_image_metrics": "verified against saved per-image test CSVs",
+    "crop_mae": "recomputed from RGB8 PNG panels"
+  }
 }

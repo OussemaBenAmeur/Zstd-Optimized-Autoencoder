@@ -66,21 +66,21 @@ R̂ = [N / (H × W)] × (−Σⱼ pⱼ log₂ pⱼ)
 
 It rewards predictable symbols. `λ` balances quality and size: `0` for A; `0.0003`, `0.001`, `0.003` for B. Entropy approximates coding cost; Zstd also exploits repetition and incurs overhead.
 
-## 7. If actual file size is not differentiable, how did we train?
+## 7. If measured file size is not differentiable, how did we train?
 
-**First attempt:** compare actual Zstd sizes for paired random latent perturbations. Four Gaussian directions required nine compressions per image. The diagnostic found excessively noisy gradients, so we changed methods.
+**First attempt:** compare measured Zstd sizes for paired random latent perturbations. Four Gaussian directions required nine compressions per image. The diagnostic found excessively noisy gradients, so we changed methods.
 
 **Entropy study — differentiate a surrogate:**
 
 1. Replace training-time rounding with **`z̃ = z + s × ε`**: frozen channel scale `s`, noise `ε ~ Uniform(−0.5, 0.5)`. Gradients pass through this noisy input.
 2. Soft-bin the noisy symbols: `2.3` contributes `0.7` to bin 2 and `0.3` to bin 3; `2.4` contributes `0.6` and `0.4`. These varying weights make entropy differentiable almost everywhere.
-3. Backpropagate **MSE + λ × soft entropy**. Evaluate using actual rounding, clipping, int8 and Zstd; count complete file bytes.
+3. Backpropagate **MSE + λ × soft entropy**. Evaluate using measured rounding, clipping, int8 and Zstd; count complete file bytes.
 
-**The entropy-study optimizer differentiates the entropy approximation; the reported compression rate comes from actual Zstd files.**
+**The entropy-study optimizer differentiates the entropy approximation; the reported compression rate comes from measured Zstd files.**
 
-## 8. Does the new experiment actually train against Zstd file size?
+## 8. Does the new experiment train against Zstd file size?
 
-Yes. Its forward rate loss is the complete int8 + Zstd file size, converted to bits per input pixel. It uses **no entropy proxy**. Its custom backward estimates the gradient of Gaussian-smoothed size from actual compressed sizes of paired latent perturbations. This is an estimated gradient, not an exact derivative through Zstd output bytes.
+Yes. Its forward rate loss is the complete int8 + Zstd file size, converted to bits per input pixel. It uses **no entropy proxy**. Its custom backward estimates the gradient of Gaussian-smoothed size from measured compressed sizes of paired latent perturbations. This is an estimated gradient, not an exact derivative through Zstd output bytes.
 
 Both arms use the common v3 checkpoint, the same crops, frozen scales, quantization noise and codec, and 2,000 updates with batch 8 and float32 training. A has rate weight zero. B uses weight 0.0001 and 16 paired Gaussian directions per image, with a perturbation standard deviation of one symbol. This requires 33 compressions per B training image. The run took 32 minutes 58 seconds on the RTX 4050 6 GB, using the existing ml environment.
 
@@ -90,12 +90,12 @@ On all 100 full-resolution test images, default-step A achieved **33.0567 dB at 
 
 ## 10. Is this better than the previous entropy model?
 
-The outputs are directly comparable because architecture, test images, frozen quantizer, Zstd settings and metrics agree. At comparable low bitrates, the entropy model produces **0.7352 bpp at 31.8154 dB**, while actual-size B at quantizer ×8 produces **0.7537 bpp at 30.9127 dB**. The entropy model has both smaller files and better quality at these two points, and remains the selected compression result.
+The outputs are directly comparable because architecture, test images, frozen quantizer, Zstd settings and metrics agree. At comparable low bitrates, the entropy model produces **0.7352 bpp at 31.8154 dB**, while measured-size B at quantizer ×8 produces **0.7537 bpp at 30.9127 dB**. The entropy model has both smaller files and better quality at these two points, and remains the selected compression result.
 
-This does not isolate the better training method: the entropy experiment sampled 80,000 crops (5,000 × 16), versus 16,000 (2,000 × 8) for actual size, with different precision and schedules. Match budgets and repeat seeds before attributing the difference to the loss alone.
+This does not isolate the better training method: the entropy experiment sampled 80,000 crops (5,000 × 16), versus 16,000 (2,000 × 8) for measured size, with different precision and schedules. Match budgets and repeat seeds before attributing the difference to the loss alone.
 
 ---
 
 Implementation: [model and activations](../zae/model.py), [noise and training objective](../train.py), [rate losses](../zae/losses.py). Experiment details: [v2](../experiments/baseline_v2/README.md), [v3](../experiments/baseline_v3/README.md), [finite-difference probe](../experiments/zstd_finite_difference/review.md), [A/B protocol](../experiments/zstd_ab_finetune/README.md).
 
-[Actual-size experiment and measured results](../experiments/zstd_actual_size/README.md)
+[Measured-size experiment and measured results](../experiments/zstd_actual_size/README.md)

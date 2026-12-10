@@ -53,6 +53,7 @@ JPEG_COMPARISON=load('experiments/zstd_ab_finetune/jpeg_comparison.json')
 SELECTED=next(p for p in CURVES['comparisons']['B_lambda0.001'] if p['branch']=='int8')
 ACTUAL=load('experiments/zstd_actual_size/results.json')
 ACTUAL_POINT=next(p for p in ACTUAL['comparisons']['test'] if p['branch']=='int8')
+VISUALS=load('presentation/assets/visual_results/metrics.json')
 
 
 
@@ -122,14 +123,14 @@ def actual_size_chart():
                       for k,v in ACTUAL['arms'][arm]['test'].items() if k.startswith('int8'))
         ax.plot([a for a,b in points],[b for a,b in points],color='#'+ink,
                 marker='o',markersize=6,label=label)
-    ax.set(xlabel='Actual Zstd file rate (bits/pixel)',ylabel='Mean test PSNR (dB)',
+    ax.set(xlabel='Measured Zstd file rate (bits/pixel)',ylabel='Mean test PSNR (dB)',
            xlim=(.70,1.62),ylim=(30.7,33.22))
     ax.grid(axis='y',linewidth=.7);ax.set_axisbelow(True)
     ax.legend(loc='lower right',fontsize=12)
     return save_chart(fig,'actual_zstd_rate_distortion')
 
 
-CHART={'baseline':baseline_chart(),'comparison':comparison_chart(),'actual':actual_size_chart()}
+CHART={'baseline':baseline_chart(),'comparison':comparison_chart(),'measured':actual_size_chart()}
 cairosvg.svg2png(url=str(ASSETS/'eniso.svg'),write_to=str(ASSETS/'eniso.png'),output_width=900)
 
 prs=Presentation();prs.slide_width=Inches(13.333333);prs.slide_height=Inches(7.5)
@@ -261,13 +262,13 @@ tag(s,'Academic supervisor',7.3,5.65,4,MUTED)
 text(s,'Dr Mehrez Abdellaoui',7.28,6.03,5.0,.5,24,INK)
 text(s,'2026–2027',.75,6.71,4,.25,12,MUTED)
 
-# 02 / The outline mirrors the actual decisions.
+# 02 / The outline mirrors the measured decisions.
 s=slide('Presentation outline','Outline',
-    'The presentation contains 17 slides. We first position the problem in the literature, then describe our model and shared setup, follow the experimental sequence and baseline selection, and conclude with the controlled A/B evidence. The state-of-the-art material is context, not an additional set of reproduced benchmarks.')
+    'The presentation contains 20 slides. We first position the problem in the literature, then describe our model and shared setup, follow the experimental sequence and baseline selection, and conclude with the controlled A/B evidence. The state-of-the-art material is context, not an additional set of reproduced benchmarks.')
 for i,(title,desc) in enumerate([
     ('Problem and related work','Neural preprocessing for Zstd; related rate–distortion methods.'),
     ('Experimental setup and architecture','Dataset, environment, hardware and residual autoencoder.'),
-    ('Baseline training and fine-tuning','v1 → v2 → v3; then entropy and measured-size A/B studies.'),
+    ('Baseline training and fine-tuning','v1 → v2 → v3; then entropy and Zstd file-size A/B studies.'),
     ('Results and limitations','Quality–size gain, JPEG context and latent statistics.'),
 ]):
     yy=1.99+i*1.04
@@ -277,7 +278,7 @@ for i,(title,desc) in enumerate([
 
 # 03 / Problem statement and compression pipeline.
 s=slide('Zstd-oriented neural image compression','01 / Problem',
-    'The objective is more effective image compression using Zstd after a learned neural transform. An encoder maps the input image into latent values; those values are quantized to int8 and compressed by Zstd. We fine-tune the autoencoder so that the latents are easier for the fixed Zstd codec to compress while maintaining reconstruction quality. The decoder reconstructs an approximate image after Zstd decompression and dequantization. The overall codec is lossy; Zstd itself restores the quantized bytes exactly. We compare entropy-based fine-tuning with a follow-up using measured Zstd file sizes and finite-difference gradient estimates. Both are evaluated using actual Zstd files.',
+    'The objective is more effective image compression using Zstd after a learned neural transform. An encoder maps the input image into latent values; those values are quantized to int8 and compressed by Zstd. We fine-tune the autoencoder so that the latents are easier for the fixed Zstd codec to compress while maintaining reconstruction quality. The decoder reconstructs an approximate image after Zstd decompression and dequantization. The overall codec is lossy; Zstd itself restores the quantized bytes exactly. We compare entropy-based fine-tuning with a follow-up using measured Zstd file sizes and finite-difference gradient estimates. Both are evaluated using measured Zstd files.',
     ['Cahier_OussemaBenAmeur_YacinBenKacem.pdf','zae/model.py','zae/codec.py','zae/losses.py'])
 text(s,'Improve compression by learning a representation\nthat Zstd can encode efficiently.',.78,1.95,11.8,1.0,27,INK)
 for title,body,x,w in [('Input image','RGB pixels',.75,2.0),('Fine-tuned autoencoder','Encoder produces latent values',3.15,3.55),('Quantization','int8 latent symbols',7.05,2.2),('Zstd','Compressed latent file',9.65,2.9)]:
@@ -296,11 +297,11 @@ table(s,['Paper','Title','Method'],[
     ['Minnen et al. / NeurIPS 2018','Joint Autoregressive and Hierarchical\nPriors for Learned Image Compression','Context and hierarchical priors\nimprove entropy coding.'],
 ],widths=[3.1,4.6,4.25],row_h=1.13,size=17,
     links={0:PAPERS['Balle2017'],1:PAPERS['Balle2018'],2:PAPERS['Minnen2018']})
-rule_note(s,'We test a general entropy penalty and an actual-size objective with a fixed int8 + Zstd codec.')
+rule_note(s,'We test a general entropy penalty and an measured-size objective with a fixed int8 + Zstd codec.')
 
 # 06 / Setup, hardware and experiment tooling remain explicit.
 s=slide('Dataset and training environment','02 / Experimental setup',
-    'DIV2K uses 780 training, 20 internal validation and 100 held-out test images. Training samples 256-square random crops; in-training validation uses 512-square center crops; final evaluation uses full-resolution images. Earlier runs use batch 16; the new actual-size run uses batch 8. Archived environments supply software and hardware provenance for the earlier experiments; the new run was measured on this RTX 4050 Laptop GPU with 6 GB VRAM and about 16 GB system RAM, Python 3.12.14, PyTorch 2.13 and CUDA 13.0. Its total runtime was 32 minutes 58 seconds. Hydra supplies inherited presets and overrides; MLflow records parameters, metrics, environments, checkpoints and run lineage.',
+    'DIV2K uses 780 training, 20 internal validation and 100 held-out test images. Training samples 256-square random crops; in-training validation uses 512-square center crops; final evaluation uses full-resolution images. Earlier runs use batch 16; the new measured-size run uses batch 8. Archived environments supply software and hardware provenance for the earlier experiments; the new run was measured on this RTX 4050 Laptop GPU with 6 GB VRAM and about 16 GB system RAM, Python 3.12.14, PyTorch 2.13 and CUDA 13.0. Its total runtime was 32 minutes 58 seconds. Hydra supplies inherited presets and overrides; MLflow records parameters, metrics, environments, checkpoints and run lineage.',
     ['documentation/usage.md','experiments/baseline_v3/training/environment.json','experiments/zstd_actual_size/B/environment.json','experiments/zstd_actual_size/results.json','zae/tracking.py'])
 table(s,['Shared protocol','Setting'],[
     ['DIV2K','780 train / 20 validation / 100 test'],
@@ -333,7 +334,7 @@ rule_note(s,'We implemented this autoencoder and selected its v3 checkpoint as t
 
 # 07 / Chronology in a table, as requested.
 s=slide('Experiment sequence','03 / Experiments',
-    'The order is v1, v2 and its calibration ablation, v3 selection, direct-Zstd gradient probing, matched entropy A/B fine-tuning, and a completed actual-size A/B follow-up. Calibration reuse of v1 weights is an evaluation ablation rather than a new training run. V2 exposes a high-learning-rate spike. V3 improves stability and reconstruction and becomes the learned baseline; validation chooses its 29k checkpoint. The random-direction gradient diagnostic then motivates the differentiable entropy method. JPEG remains the external benchmark throughout the recorded comparisons. Calendar dates are not inferred.',
+    'The order is v1, v2 and its calibration ablation, v3 selection, direct-Zstd gradient probing, matched entropy A/B fine-tuning, and a completed Zstd file-size A/B follow-up. Calibration reuse of v1 weights is an evaluation ablation rather than a new training run. V2 exposes a high-learning-rate spike. V3 improves stability and reconstruction and becomes the learned baseline; validation chooses its 29k checkpoint. The random-direction gradient diagnostic then motivates the differentiable entropy method. JPEG remains the external benchmark throughout the recorded comparisons. Calendar dates are not inferred.',
     ['experiments/baseline_5k/README.md','experiments/baseline_v2/README.md','experiments/baseline_v3/README.md','experiments/zstd_finite_difference/review.md','experiments/zstd_ab_finetune/README.md'])
 table(s,['Order','Trial','Observation','Decision'],[
     ['01','v1 / 5k updates','Pipeline works; weak reconstruction.','Improve training throughput.'],
@@ -341,13 +342,13 @@ table(s,['Order','Trial','Observation','Decision'],[
     ['03','v3 / 30k updates','Stronger, stable reconstruction.','Select v3; freeze step-29k weights.'],
     ['04','Direct Zstd probe','File-size gradient is dominated by noise.','Use noise + entropy surrogate.'],
     ['05','Estimated-cost A/B','Estimated storage cost; real Zstd evaluation.','14.8% interpolated saving at 31.82 dB.'],
-    ['06','Actual-size A/B','Measured Zstd loss; 16 paired probes.','Modest gain; 3.2% estimated saving.'],
+    ['06','Zstd file-size A/B','Measured Zstd loss; 16 paired probes.','Modest gain; 3.2% estimated saving.'],
 ],widths=[.7,2.5,4.9,3.85],row_h=.58,size=16,highlight=5)
 rule_note(s,'The baseline is established first; compression-aware fine-tuning is the follow-up experiment.')
 
 # 08 / A validation plot explains selection; the table reports test outcomes separately.
 s=slide('Baseline training and selection','03 / Baseline selection',
-    'The chart shows actual internal-validation PSNR against training updates. V1 has 5k float32 updates and an input-decoding bottleneck. V2 caches images, uses bf16/channels-last/cuDNN tuning and trains 15k updates; peak LR 5e-4 causes a spike near step 4,050. V3 inherits the throughput and whole-image calibration changes, lowers peak LR to 3e-4, adds torch.compile and an extreme-gradient guard, and reaches 30k updates in 47.9 minutes with zero skipped updates. Highest validation PSNR within v3 selects step 29k. The table reports subsequent full-test int8+Zstd outcomes. Test PSNR improves by 5.63 dB over v1 while bpp falls by about 10%. These runs change several settings together, so the graph is not a one-factor attribution. A separate same-v1-weights calibration ablation reduces 1.700 to 1.611 bpp, motivating frozen scales.',
+    'The chart shows measured internal-validation PSNR against training updates. V1 has 5k float32 updates and an input-decoding bottleneck. V2 caches images, uses bf16/channels-last/cuDNN tuning and trains 15k updates; peak LR 5e-4 causes a spike near step 4,050. V3 inherits the throughput and whole-image calibration changes, lowers peak LR to 3e-4, adds torch.compile and an extreme-gradient guard, and reaches 30k updates in 47.9 minutes with zero skipped updates. Highest validation PSNR within v3 selects step 29k. The table reports subsequent full-test int8+Zstd outcomes. Test PSNR improves by 5.63 dB over v1 while bpp falls by about 10%. These runs change several settings together, so the graph is not a one-factor attribution. A separate same-v1-weights calibration ablation reduces 1.700 to 1.611 bpp, motivating frozen scales.',
     ['experiments/baseline_5k/training/history.json','experiments/baseline_v2/training/history.json','experiments/baseline_v3/training/history.json','experiments/baseline_v3/training/training_summary.json','experiments/baseline_v3/evaluation/summary.json','experiments/baseline_v2/README.md'])
 image(s,CHART['baseline'],.68,1.9,7.65,4.27)
 tag(s,'Full-test results',8.68,2.0,3.6)
@@ -360,12 +361,12 @@ rule_note(s,'Select v3’s step-29k weights and frozen scales. Keep JPEG as the 
 
 # 09 / Keep the optimization objective central; technical details stay in the code.
 s=slide('Learning to reduce Zstd file size','03 / Training objective',
-    'The objective is smaller actual Zstd files at comparable reconstruction quality. Model A optimizes reconstruction error. Model B adds a weighted storage-cost term. Lambda controls the tradeoff: reducing bytes without preserving quality is not sufficient. The first approach uses an entropy-based estimate of coding cost, because it supplies useful gradients. That estimate is general and is not the actual Zstd size. The follow-up instead uses actual compressed bytes and estimates its gradient from paired size measurements. In both studies the final assessment uses real Zstd files and the same PSNR and SSIM definitions. The presentation focuses on the measured quality–size tradeoff rather than the internals of the estimate.',
+    'The objective is smaller measured Zstd files at comparable reconstruction quality. Model A optimizes reconstruction error. Model B adds a weighted storage-cost term. Lambda controls the tradeoff: reducing bytes without preserving quality is not sufficient. The first approach uses an entropy-based estimate of coding cost, because it supplies useful gradients. That estimate is general and is not the measured Zstd size. The follow-up instead uses measured compressed bytes and estimates its gradient from paired size measurements. In both studies the final assessment uses real Zstd files and the same PSNR and SSIM definitions. The presentation focuses on the measured quality–size tradeoff rather than the internals of the estimate.',
     ['Cahier_OussemaBenAmeur_YacinBenKacem.pdf','train.py','zae/losses.py','experiments/zstd_actual_size/PROTOCOL.md'])
 text(s,'Training loss = reconstruction error + λ × storage cost',.8,1.94,11.8,.75,29,INK,False,SERIF)
 table(s,['Approach','What supplies the added cost?','What do we measure?'],[
-    ['First study','An estimated coding cost (entropy)','Actual Zstd bytes + PSNR / SSIM'],
-    ['Actual-size follow-up','Measured Zstd-compressed file bytes','The same file-size and quality metrics'],
+    ['First study','An estimated coding cost (entropy)','Measured Zstd bytes + PSNR / SSIM'],
+    ['Zstd file-size study','Measured Zstd-compressed file bytes','The same file-size and quality metrics'],
 ],y=3.03,widths=[2.8,4.5,4.65],row_h=.93,size=20,highlight=1)
 text(s,'λ controls how much storage matters relative to reconstruction.',.8,5.79,11.7,.5,22,MUTED)
 rule_note(s,'The objective is smaller files at comparable quality; the estimate is only one training tool.')
@@ -381,11 +382,11 @@ table(s,['Controlled element','A / reconstruction control','B / compression-awar
     ['Training loss','MSE','MSE + λ × estimated coding cost'],
     ['Stored-file evaluation','Fixed int8 + Zstd; last.pt','Identical'],
 ],widths=[3.0,4.55,4.4],row_h=.72,size=18,highlight=3)
-rule_note(s,'The first study uses an entropy estimate for training; evaluation always measures actual Zstd files.')
+rule_note(s,'The first study uses an entropy estimate for training; evaluation always measures measured Zstd files.')
 
 # 11 / All fine-tuning trials remain visible as a compact experiment table.
 s=slide('First fine-tuning results','04 / Fine-tuning results',
-    'These are the four recorded fine-tuning configurations at quantizer multiplier 1, all evaluated after the same 5,000 additional updates. Actual complete int8+Zstd files determine rate; PSNR and SSIM come from the same 100 full-resolution images. Lambda 0.001 is a useful compromise, not the maximum-quality run. Comparing it only to the base-step A point mixes quality and bitrate changes; the following curve comparison gives A its own coarser-quantization sweep.',
+    'These are the four recorded fine-tuning configurations at quantizer multiplier 1, all evaluated after the same 5,000 additional updates. Measured complete int8+Zstd files determine rate; PSNR and SSIM come from the same 100 full-resolution images. Lambda 0.001 is a useful compromise, not the maximum-quality run. Comparing it only to the base-step A point mixes quality and bitrate changes; the following curve comparison gives A its own coarser-quantization sweep.',
     ['experiments/zstd_ab_finetune/ft_A_lambda0/test_summary.json','experiments/zstd_ab_finetune/ft_B_lambda0.0003/test_summary.json','experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json','experiments/zstd_ab_finetune/ft_B_lambda0.003/test_summary.json'])
 table(s,['Run','λ','Zstd bpp ↓','PSNR / dB ↑','SSIM ↑'],[
     ['A','0','1.570','33.09','0.918'],['B','0.0003','0.983','32.76','0.911'],
@@ -395,7 +396,7 @@ text(s,'Lower bitrate comes with a quality tradeoff; equal-quality comparison is
 
 # 12 / The strongest result is plotted against both learned and classical references.
 s=slide('Rate–distortion comparison','04 / Results',
-    'The figure contains measured A and selected-lambda B operating points, the original selected v3 point, and the measured conventional JPEG reference curve. A gets step multipliers 1,2,4,8,16,32; selected B also has a full sweep, while the plot focuses on the useful range. At B lambda 0.001, multiplier 1, measured test PSNR is 31.815383 dB and actual rate is 0.735242 bpp. A needs 0.863085 bpp at the same PSNR by linear interpolation in log bpp: a 14.812% saving. At the same selected PSNR, interpolated JPEG needs 0.705936 bpp, so B still uses 4.151% more bits than this JPEG benchmark. These are matched-quality comparisons at the selected point. The lower B rate relative to the unswept v3 point is not presented as an equal-quality gain, since their PSNR differs. Modern literature methods are not plotted or claimed to be outperformed.',
+    'The figure contains measured A and selected-lambda B operating points, the original selected v3 point, and the measured conventional JPEG reference curve. A gets step multipliers 1,2,4,8,16,32; selected B also has a full sweep, while the plot focuses on the useful range. At B lambda 0.001, multiplier 1, measured test PSNR is 31.815383 dB and measured rate is 0.735242 bpp. A needs 0.863085 bpp at the same PSNR by linear interpolation in log bpp: a 14.812% saving. At the same selected PSNR, interpolated JPEG needs 0.705936 bpp, so B still uses 4.151% more bits than this JPEG benchmark. These are matched-quality comparisons at the selected point. The lower B rate relative to the unswept v3 point is not presented as an equal-quality gain, since their PSNR differs. Modern literature methods are not plotted or claimed to be outperformed.',
     ['experiments/zstd_ab_finetune/ab_curves.json','experiments/zstd_ab_finetune/jpeg_comparison.json','experiments/references/jpeg/evaluation/jpeg_summary.json','experiments/baseline_v3/evaluation/summary.json'])
 image(s,CHART['comparison'],.67,1.83,8.38,4.47)
 line(s,9.21,2.01,9.21,6.06,RED,2)
@@ -404,33 +405,78 @@ text(s,'A: 0.863 → B: 0.735 bpp',9.49,4.13,3.02,.62,19,RED,True)
 text(s,'JPEG: 0.706 bpp\nB remains 4.2% larger.',9.49,5.03,3.04,1.05,18)
 rule_note(s,'100 test images; real complete file bytes. Matched-quality A / JPEG rates are interpolated.')
 
-# 14 / Actual compressed bytes supply the loss and its paired size probes.
-s=slide('Actual Zstd-size fine-tuning','05 / Measured-size experiment',
-    'This follow-up uses the existing ZstdSizeLoss custom autograd function. Forward returns actual complete int8+Zstd file bpp, including the header. Backward compresses paired Gaussian perturbations and estimates the gradient of Gaussian-smoothed size; it is not an exact derivative through Zstd bytes and uses no entropy proxy. Both arms start from the same v3 step-29k checkpoint, use the same seed, crop stream, quantization noise, frozen scales and Zstd settings. Both train for 2,000 updates with batch 8, float32, fresh Adam, a 100-step warmup and LR 1e-4 to 1e-5. A has zero rate weight; B uses 0.0001, sigma one symbol and 16 paired directions. Final last.pt weights are evaluated. B makes 528,000 compressions across training. This was run in the ml environment on the RTX 4050 6 GB; total runtime was 32 minutes 58 seconds, with zero skipped updates.',
+# 14 / Measured compressed bytes supply the loss and its paired size probes.
+s=slide('Fine-tuning with Zstd file size','05 / Measured-size experiment',
+    'This follow-up uses the existing ZstdSizeLoss custom autograd function. Forward returns measured complete int8+Zstd file bpp, including the header. Backward compresses paired Gaussian perturbations and estimates the gradient of Gaussian-smoothed size; it is not an exact derivative through Zstd bytes and uses no entropy proxy. Both arms start from the same v3 step-29k checkpoint, use the same seed, crop stream, quantization noise, frozen scales and Zstd settings. Both train for 2,000 updates with batch 8, float32, fresh Adam, a 100-step warmup and LR 1e-4 to 1e-5. A has zero rate weight; B uses 0.0001, sigma one symbol and 16 paired directions. Final last.pt weights are evaluated. B makes 528,000 compressions across training. This was run in the ml environment on the RTX 4050 6 GB; total runtime was 32 minutes 58 seconds, with zero skipped updates.',
     ['experiments/zstd_actual_size/PROTOCOL.md','experiments/zstd_actual_size/config.yaml','experiments/zstd_actual_size/results.json','zae/losses.py'])
-table(s,['Controlled element','A / reconstruction control','B / actual-size penalty'],[
+table(s,['Controlled element','A / reconstruction control','B / Zstd file-size penalty'],[
     ['Starting point','v3 step-29k weights','Identical checkpoint'],
     ['Training budget','2,000 updates; batch 8; float32','Identical budget and crop stream'],
     ['Reconstruction path','Uniform noise; frozen scales','Identical'],
     ['Loss','MSE','MSE + 0.0001 × real Zstd bpp'],
     ['Rate gradient','None','16 paired probes; σ = 1 symbol'],
 ],widths=[3.0,4.55,4.4],row_h=.72,size=18,highlight=3)
-rule_note(s,'Actual bytes define the loss; backward is a finite-difference estimate, with sampling variance.')
+rule_note(s,'Measured bytes define the loss; backward is a finite-difference estimate, with sampling variance.')
 
 # 15 / Quantized test measurements and the matched control curve.
-s=slide('Actual-size experiment: test results','05 / Measured-size results',
-    'Both final checkpoints were evaluated on all 100 full-resolution test images with step multipliers 1,2,4,8, plus float32 diagnostics. At multiplier one, A uses 1.539971 bpp at 33.056737 dB and SSIM 0.916869. B uses 1.423178 bpp at 33.039142 dB and SSIM 0.916263. Complete files total 54,573,285 bytes for A and 50,434,377 for B: a 7.584% size reduction with a 0.017595 dB PSNR decrease, not an equal-quality saving. Interpolation against the PSNR frontier estimates 3.23% fewer bits at matched PSNR; across comparable B points the estimate is about 3.2%. The equal-size PSNR gain at multiplier one is only 0.0126 dB, and SSIM is slightly below the reference there. With one seed and coarse steps this is preliminary evidence. All 1,200 validation/test latent round-trip checks passed. The curves use actual Zstd bytes; reconstructed-PNG diagnostic encoding is not the compressed rate.',
+s=slide('Zstd file-size experiment: results','05 / Measured-size results',
+    'Both final checkpoints were evaluated on all 100 full-resolution test images with step multipliers 1,2,4,8, plus float32 diagnostics. At multiplier one, A uses 1.539971 bpp at 33.056737 dB and SSIM 0.916869. B uses 1.423178 bpp at 33.039142 dB and SSIM 0.916263. Complete files total 54,573,285 bytes for A and 50,434,377 for B: a 7.584% size reduction with a 0.017595 dB PSNR decrease, not an equal-quality saving. Interpolation against the PSNR frontier estimates 3.23% fewer bits at matched PSNR; across comparable B points the estimate is about 3.2%. The equal-size PSNR gain at multiplier one is only 0.0126 dB, and SSIM is slightly below the reference there. With one seed and coarse steps this is preliminary evidence. All 1,200 validation/test latent round-trip checks passed. The curves use measured Zstd bytes; reconstructed-PNG diagnostic encoding is not the compressed rate.',
     ['experiments/zstd_actual_size/results.json','experiments/zstd_actual_size/A/test_summary.json','experiments/zstd_actual_size/B/test_summary.json','experiments/zstd_actual_size/README.md'])
-image(s,CHART['actual'],.67,1.91,7.95,4.34)
+image(s,CHART['measured'],.67,1.91,7.95,4.34)
 table(s,['×1','Zstd bpp','PSNR / dB'],[
     ['A','1.5400','33.0567'],['B','1.4232','33.0391'],
 ],x=8.88,y=2.05,w=3.75,widths=[.65,1.5,1.6],row_h=.65,size=17,highlight=1)
 big_number(s,'7.58%','Smaller files at ×1\nPSNR decrease: 0.0176 dB',8.98,4.35,3.5,size=38)
 rule_note(s,'About 3.2% fewer bits at matched PSNR by interpolation; one seed and coarse curves limit certainty.')
 
+# Visual results from saved fine-tuned weights, with a shared error-map scale.
+def reconstruction_slide(name, title, rows):
+    entry=VISUALS['images'][name]
+    s=slide(title,'05 / Fine-tuned visual results',
+        f'These are measured reconstructions of held-out DIV2K image {name}.png from the Zstd file-size study. '
+        'Both models have 2,000 updates from the common v3 checkpoint. The original and reconstruction panels show '
+        'identical 384-square center crops from full-resolution encoding and decoding. Reconstructions are produced '
+        'by quantizing, serializing, Zstd-compressing, decompressing, dequantizing and decoding, then rounding to RGB8. '
+        'The reported PSNR and bpp refer to the whole image, not the crop. Error is the mean absolute RGB difference '
+        'in 8-bit intensity units, displayed with the same magma scale from 0 to 32 in every panel; dark means smaller '
+        'error, bright means larger error, and values above 32 saturate. No panel is normalized independently. '
+        'Rows A and B denote different fine-tuning runs. Rows B ×1 and B ×8 denote the same trained model with '
+        'different quantizer steps, not additional training runs. These examples illustrate individual images and '
+        'do not replace the 100-image aggregate comparison.',
+        ['presentation/assets/visual_results/metrics.json','presentation/build_visual_results.py',
+         'experiments/zstd_actual_size/A/test_per_image.csv','experiments/zstd_actual_size/B/test_per_image.csv'])
+    for label,x in [('Original',2.6),('Reconstruction',5.95),('Absolute RGB error',9.3)]:
+        tag(s,label,x,1.88,2.8,INK)
+    image(s,ASSETS/'visual_results/error_scale.png',9.32,2.07,2.65,.23)
+    for index,(key,label,setting) in enumerate(rows):
+        yy=2.33+index*2.06
+        values=entry['trials'][key]
+        text(s,label,.78,yy+.13,1.8,.48,21,RED if key.startswith('B') else INK,True)
+        text(s,setting,.8,yy+.67,1.8,.38,16,MUTED)
+        text(s,f"{values['psnr_db']:.2f} dB\n{values['bpp']:.3f} bpp",.8,yy+1.08,1.8,.66,18,INK)
+        for path,x in [(f'{name}_original.png',2.6),
+                       (f'{name}_{key}_reconstruction.png',5.95),
+                       (f'{name}_{key}_error.png',9.3)]:
+            image(s,ASSETS/'visual_results'/path,x,yy,2.8,1.9)
+    rule_note(s,f'{name}.png · 384² center crops; scores: full image. Error: mean RGB difference, fixed 0–32.')
+
+
+reconstruction_slide('0801','Fine-tuned reconstructions: penguin',[
+    ('A_x1','Fine-tuned A','λ = 0; step ×1'),
+    ('B_x1','Fine-tuned B','λ = 0.0001; ×1'),
+])
+reconstruction_slide('0803','Fine-tuned reconstructions: flower',[
+    ('A_x1','Fine-tuned A','λ = 0; step ×1'),
+    ('B_x1','Fine-tuned B','λ = 0.0001; ×1'),
+])
+reconstruction_slide('0855','Quantization trial: portrait',[
+    ('B_x1','Fine-tuned B','λ = 0.0001; ×1'),
+    ('B_x8','Same B','λ = 0.0001; ×8'),
+])
+
 # 16 / Compare delivered codecs directly, without confusing unequal training budgets.
 s=slide('Comparing the two training approaches','05 / Comparing the experiments',
-    'The outputs are directly comparable: identical architecture, frozen quantizer, Zstd settings, full-resolution test images and metrics. At a comparable low bitrate, entropy B with lambda 0.001 at multiplier one uses 0.735242 bpp at 31.815383 dB, while actual-size B at multiplier eight uses 0.753726 bpp at 30.912739 dB. The older model produces both a smaller file and better reconstruction at these two measured points. It remains the selected compression result. The actual-size model reaches higher quality at higher rates, so this is not a claim of domination at every quality. Training budgets differ: entropy uses 5,000 updates times batch 16, or 80,000 crops; actual-size uses 2,000 times batch 8, or 16,000 crops, plus the expensive size probes. Training precision and schedules also differ. We can rank the delivered compression outputs, but this does not isolate which loss method is better under equal conditions.',
+    'The outputs are directly comparable: identical architecture, frozen quantizer, Zstd settings, full-resolution test images and metrics. At a comparable low bitrate, entropy B with lambda 0.001 at multiplier one uses 0.735242 bpp at 31.815383 dB, while measured-size B at multiplier eight uses 0.753726 bpp at 30.912739 dB. The older model produces both a smaller file and better reconstruction at these two measured points. It remains the selected compression result. The Zstd file-size model reaches higher quality at higher rates, so this is not a claim of domination at every quality. Training budgets differ: entropy uses 5,000 updates times batch 16, or 80,000 crops; measured-size uses 2,000 times batch 8, or 16,000 crops, plus the expensive size probes. Training precision and schedules also differ. We can rank the delivered compression outputs, but this does not isolate which loss method is better under equal conditions.',
     ['experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json','experiments/zstd_actual_size/B/test_summary.json','experiments/zstd_actual_size/config.yaml','experiments/zstd_ab_finetune/config.yaml'])
 text(s,'Comparable low-bitrate operating points / same 100 test images',.78,1.88,11.8,.45,20,MUTED)
 table(s,['Training method','Quantizer','Zstd bpp ↓','PSNR / dB ↑'],[
@@ -438,16 +484,16 @@ table(s,['Training method','Quantizer','Zstd bpp ↓','PSNR / dB ↑'],[
     ['Measured Zstd size / λ = 0.0001','×8','0.7537','30.9127'],
 ],x=.7,y=2.55,widths=[5.2,1.7,2.45,2.6],row_h=.9,size=21,highlight=0)
 text(s,'The previous entropy model remains the selected compression result.',.8,5.25,11.8,.65,24,RED,True)
-text(s,'The actual-size study establishes a working measured-byte objective and a modest matched-control gain.',.8,6.0,11.8,.42,17,MUTED)
-rule_note(s,'Outputs are comparable; budgets differ: 80,000 crops for entropy versus 16,000 for actual size.')
+text(s,'The Zstd file-size study establishes a working measured-byte objective and a modest matched-control gain.',.8,6.0,11.8,.42,17,MUTED)
+rule_note(s,'Outputs are comparable; budgets differ: 80,000 crops for entropy versus 16,000 for measured size.')
 
 # 14 / State the answer with its practical limits, without another figure.
 s=slide('Conclusions and limitations','06 / Conclusion',
-    'V3 is the shared starting checkpoint and JPEG is the external reference. Entropy fine-tuning remains the selected compression result, with a 14.8% interpolated saving at 31.82 dB against its own A control. The new actual-size experiment uses real Zstd bytes in its loss and finite-difference gradients, with a preliminary approximately 3.2% saving at matched PSNR against its own A control. It is a completed training experiment, unlike the earlier four-direction diagnostic. Neither experiment provides an exact derivative through Zstd. One seed, coarse quantizer sweeps, one dataset and unequal budgets across methods limit interpretation. Repeat seeds, use denser curves and match budgets before attributing method superiority.',
+    'V3 is the shared starting checkpoint and JPEG is the external reference. Entropy fine-tuning remains the selected compression result, with a 14.8% interpolated saving at 31.82 dB against its own A control. The new measured-size experiment uses real Zstd bytes in its loss and finite-difference gradients, with a preliminary approximately 3.2% saving at matched PSNR against its own A control. It is a completed training experiment, unlike the earlier four-direction diagnostic. Neither experiment provides an exact derivative through Zstd. One seed, coarse quantizer sweeps, one dataset and unequal budgets across methods limit interpretation. Repeat seeds, use denser curves and match budgets before attributing method superiority.',
     ['experiments/best/README.md','experiments/zstd_ab_finetune/README.md','experiments/zstd_actual_size/README.md','experiments/zstd_actual_size/results.json'])
 for i,(title,desc) in enumerate([
     ('First approach: estimated cost','14.8% interpolated saving at 31.82 dB; still the selected compression result.'),
-    ('Actual-size study','Real Zstd bytes drive training; about 3.2% estimated saving against its matched control.'),
+    ('Zstd file-size study','Real Zstd bytes drive training; about 3.2% estimated saving against its matched control.'),
     ('Next validation','Repeat seeds, densify curves and match training budgets before ranking loss methods.'),
 ]):
     yy=2.05+i*1.28
@@ -458,7 +504,7 @@ rule_note(s,'A smaller file alone is insufficient: compare quality at matched ra
 
 # 15 / Requested formal closing.
 s=slide('Thank you','ENISo',
-    'Thank the audience, credit both authors and academic supervisor Dr Mehrez Abdellaoui, and invite questions about baseline selection, residual architecture, entropy versus actual-size gradients, and fair curve comparison.',
+    'Thank the audience, credit both authors and academic supervisor Dr Mehrez Abdellaoui, and invite questions about baseline selection, residual architecture, entropy versus measured-size gradients, and fair curve comparison.',
     ['https://commons.wikimedia.org/wiki/File:Logo_ENISo,_Tunisie.svg'],True)
 tag(s,'ENISo  /  Academic project',.74,.66,9,INK)
 text(s,'Thank you.',.68,1.75,9.5,1.15,58,INK,False,SERIF)
@@ -469,7 +515,7 @@ text(s,'Academic supervisor: Dr Mehrez Abdellaoui',.76,6.0,11.4,.6,24,MUTED)
 
 
 # Authoring safeguards: facts and layout, without rerunning model training.
-assert len(prs.slides)==17
+assert len(prs.slides)==20
 assert abs(ACTUAL_POINT["bits_saved_at_same_psnr"]-0.03231272183949874)<1e-12
 assert ACTUAL["arms"]["B"]["test"]["int8"]["images"]==100
 assert abs(SELECTED['bits_saved_at_same_psnr']-.1481234883859871)<1e-12
@@ -489,7 +535,7 @@ pptx=OUT/'Zstd_Optimized_Autoencoder_ENISo.pptx';prs.save(pptx)
 notes=['# Speaker notes — Zstd-Optimized Autoencoder','',
        'Authors: Oussema Ben Ameur and Yacin Ben Kacem',
        'Academic supervisor: Dr Mehrez Abdellaoui',f'Source commit: {COMMIT}','',
-       '17 slides, approximately 14–17 minutes. Problem and related work → experimental setup → architecture → baseline selection → fine-tuning results. '
+       '20 slides, approximately 16–20 minutes. Problem and related work → experimental setup → architecture → baseline selection → fine-tuning results. '
        'V3 is the learned starting baseline; A is the matched additional-training control; JPEG is the external codec reference.','']
 for e in SLIDES:
     notes += [f'## {e["number"]:02d}. {e["title"]}','',e['notes'],'','Sources:','']
@@ -497,10 +543,10 @@ for e in SLIDES:
     notes.append('')
 (OUT/'speaker_notes.md').write_text('\n'.join(notes))
 (OUT/'slide_manifest.json').write_text(json.dumps({
-    'source_commit':COMMIT,'slide_count':17,'slide_3_visible_words':slide3_words,
+    'source_commit':COMMIT,'slide_count':20,'slide_3_visible_words':slide3_words,
     'design':{'style':'Editorial academic','background':PAPER,'ink':INK,'accent':RED,'heading_font':SERIF,'body_font':FONT},
-    'actual_size_hardware':{'gpu':'NVIDIA RTX 4050 Laptop GPU','vram':'6 GB','system_ram':'approximately 16 GB','provenance':'Measured local run; archived environments retain prior-run provenance'},
+    'measured_size_hardware':{'gpu':'NVIDIA RTX 4050 Laptop GPU','vram':'6 GB','system_ram':'approximately 16 GB','provenance':'Measured local run; archived environments retain prior-run provenance'},
     'reference_roles':{'v3':'Selected learned baseline and shared initialization','A':'Matched reconstruction-only fine-tuning control','JPEG':'External conventional codec benchmark'},
     'literature_sources':PAPERS,'slides':SLIDES},indent=2))
-print(f'Created {pptx.name}: 17 slides; slide 3 contains {slide3_words} visible words.')
+print(f'Created {pptx.name}: 20 slides; slide 3 contains {slide3_words} visible words.')
 print('Verified result values, cited files and all element boundaries.')
