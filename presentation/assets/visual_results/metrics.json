@@ -1,0 +1,111 @@
+{
+  "device": "cuda",
+  "crop_size": 384,
+  "error_definition": "mean absolute RGB difference in RGB8 units",
+  "error_scale_rgb8": [
+    0,
+    32
+  ],
+  "error_colormap": "magma",
+  "calibration_sha256": "886626f4dab950a79314ec99916091bb7c6830372c456e09b95f0d2604518042",
+  "checkpoint_sha256": {
+    "A": "001eb0f961571057e4a39140e772613f64dfc8219489f924c4b7c4fb77f7c482",
+    "B": "6b3c4d75357419a04ddea9887ac91f9685a3ff63bd0428d1a429f22aa578d121"
+  },
+  "metrics_scope": "full-resolution image; displayed panels are identical center crops",
+  "images": {
+    "0801": {
+      "source_sha256": "ab5cf6a1cac2d1c2d0792dbd274fd2e53e42118ab6537771a825fd87aa28a60c",
+      "height": 1356,
+      "width": 2040,
+      "crop_top": 486,
+      "crop_left": 828,
+      "trials": {
+        "A_x1": {
+          "arm": "A",
+          "quantizer_multiplier": 1,
+          "psnr_db": 34.30900573730469,
+          "ssim": 0.950342059135437,
+          "zstd_file_bytes": 544346,
+          "bpp": 1.574255306842501,
+          "crop_mean_absolute_error_rgb8": 1.8635610342025757,
+          "error_saturated_fraction": 0.0,
+          "zstd_roundtrip_exact": true
+        },
+        "B_x1": {
+          "arm": "B",
+          "quantizer_multiplier": 1,
+          "psnr_db": 34.276153564453125,
+          "ssim": 0.9498371481895447,
+          "zstd_file_bytes": 506017,
+          "bpp": 1.463407368847244,
+          "crop_mean_absolute_error_rgb8": 1.8939971923828125,
+          "error_saturated_fraction": 6.781684027777777e-06,
+          "zstd_roundtrip_exact": true
+        }
+      }
+    },
+    "0803": {
+      "source_sha256": "4b0148a9a1ff877ad9f76e65736a50cc36e10822b5d8ccd2abb2988ff4e1782b",
+      "height": 1536,
+      "width": 2040,
+      "crop_top": 576,
+      "crop_left": 828,
+      "trials": {
+        "A_x1": {
+          "arm": "A",
+          "quantizer_multiplier": 1,
+          "psnr_db": 41.80542755126953,
+          "ssim": 0.9761620759963989,
+          "zstd_file_bytes": 586411,
+          "bpp": 1.4971686070261438,
+          "crop_mean_absolute_error_rgb8": 2.0511207580566406,
+          "error_saturated_fraction": 1.3563368055555555e-05,
+          "zstd_roundtrip_exact": true
+        },
+        "B_x1": {
+          "arm": "B",
+          "quantizer_multiplier": 1,
+          "psnr_db": 41.693328857421875,
+          "ssim": 0.9755121469497681,
+          "zstd_file_bytes": 535958,
+          "bpp": 1.3683568218954247,
+          "crop_mean_absolute_error_rgb8": 2.0753157138824463,
+          "error_saturated_fraction": 1.3563368055555555e-05,
+          "zstd_roundtrip_exact": true
+        }
+      }
+    },
+    "0855": {
+      "source_sha256": "86001004f1eb6a1e182bb2ed3c23093d2656690a61091b2822af1c9124a40141",
+      "height": 2040,
+      "width": 2040,
+      "crop_top": 828,
+      "crop_left": 828,
+      "trials": {
+        "B_x1": {
+          "arm": "B",
+          "quantizer_multiplier": 1,
+          "psnr_db": 33.214942932128906,
+          "ssim": 0.8604885935783386,
+          "zstd_file_bytes": 715270,
+          "bpp": 1.3749903883121877,
+          "crop_mean_absolute_error_rgb8": 4.50059700012207,
+          "error_saturated_fraction": 0.00091552734375,
+          "zstd_roundtrip_exact": true
+        },
+        "B_x8": {
+          "arm": "B",
+          "quantizer_multiplier": 8,
+          "psnr_db": 31.296566009521484,
+          "ssim": 0.8152052164077759,
+          "zstd_file_bytes": 356305,
+          "bpp": 0.6849384851980008,
+          "crop_mean_absolute_error_rgb8": 5.692161560058594,
+          "error_saturated_fraction": 0.0011800130208333333,
+          "zstd_roundtrip_exact": true
+        }
+      }
+    }
+  }
+}
