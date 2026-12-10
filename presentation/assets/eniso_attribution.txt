@@ -1,0 +1,6 @@
+ENISo logo
+Author: Habib M’henni (Dyolf77)
+License: public domain (PD-self)
+Source: https://commons.wikimedia.org/wiki/File:Logo_ENISo,_Tunisie.svg
+Original: https://upload.wikimedia.org/wikipedia/commons/d/df/Logo_ENISo%2C_Tunisie.svg
+Downloaded 2026-12-10; PNG rendered from the original SVG for PowerPoint compatibility.

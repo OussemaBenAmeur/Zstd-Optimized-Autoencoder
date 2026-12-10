@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1350" viewBox="0 0 2400 1350" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">Baseline v3 residual convolutional autoencoder architecture</title>
+<desc id="figure-description">Encoder flows left to right through four downsampling residual stages to a 64 by 16 by 16 latent. Decoder flows right to left through a stem and four PixelShuffle upsampling stages to a reconstructed 256 by 256 RGB image. Insets expand the exact residual skip connection and the channel-to-space rearrangement used by PixelShuffle. Tensor dimensions omit the batch dimension.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#708297"/></marker>
+  <marker id="blue-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2459A6"/></marker>
+</defs>
+<rect width="2400" height="1350" fill="white"/>
+<g font-family="Source Sans Pro, DejaVu Sans, Arial, sans-serif">
+<text x="80" y="78" font-size="48" fill="#152B49" font-weight="600" text-anchor="start">Baseline v3 · Residual convolutional autoencoder</text>
+<text x="82" y="124" font-size="26" fill="#53677D" font-weight="400" text-anchor="start">Selected checkpoint: step 29,000   •   4,740,172 parameters   •   128 hidden channels   •   64 latent channels</text>
+<text x="82" y="166" font-size="23" fill="#53677D" font-weight="400" text-anchor="start">Tensor labels: channels × height × width; batch dimension omitted. Example input: 256 × 256 RGB.</text>
+<text x="82" y="207" font-size="25" fill="#2459A6" font-weight="600" text-anchor="start">ENCODER  →  four spatial downsampling stages</text>
+<rect x="80" y="230" width="270" height="220" rx="9" fill="#F0F5FB" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="81" y="231" width="268" height="5" rx="2" fill="#2459A6"/>
+<text x="215.0" y="273" font-size="29" fill="#2459A6" font-weight="600" text-anchor="middle">RGB input</text>
+<text x="215.0" y="313" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Values in [0, 1]</text>
+<text x="215.0" y="343" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Center input: x − 0.5</text>
+<text x="215.0" y="422" font-size="28" fill="#2459A6" font-weight="600" text-anchor="middle">3 × 256 × 256</text>
+<rect x="400" y="230" width="270" height="220" rx="9" fill="#F0F5FB" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="401" y="231" width="268" height="5" rx="2" fill="#2459A6"/>
+<text x="535.0" y="273" font-size="29" fill="#2459A6" font-weight="600" text-anchor="middle">Down 1</text>
+<text x="535.0" y="313" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Conv 3×3, stride 2</text>
+<text x="535.0" y="343" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">ResidualBlock(128)</text>
+<text x="535.0" y="422" font-size="28" fill="#2459A6" font-weight="600" text-anchor="middle">128 × 128 × 128</text>
+<rect x="720" y="230" width="270" height="220" rx="9" fill="#F0F5FB" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="721" y="231" width="268" height="5" rx="2" fill="#2459A6"/>
+<text x="855.0" y="273" font-size="29" fill="#2459A6" font-weight="600" text-anchor="middle">Down 2</text>
+<text x="855.0" y="313" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Conv 3×3, stride 2</text>
+<text x="855.0" y="343" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">ResidualBlock(128)</text>
+<text x="855.0" y="422" font-size="28" fill="#2459A6" font-weight="600" text-anchor="middle">128 × 64 × 64</text>
+<rect x="1040" y="230" width="270" height="220" rx="9" fill="#F0F5FB" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="1041" y="231" width="268" height="5" rx="2" fill="#2459A6"/>
+<text x="1175.0" y="273" font-size="29" fill="#2459A6" font-weight="600" text-anchor="middle">Down 3</text>
+<text x="1175.0" y="313" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Conv 3×3, stride 2</text>
+<text x="1175.0" y="343" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">ResidualBlock(128)</text>
+<text x="1175.0" y="422" font-size="28" fill="#2459A6" font-weight="600" text-anchor="middle">128 × 32 × 32</text>
+<rect x="1360" y="230" width="270" height="220" rx="9" fill="#F0F5FB" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="1361" y="231" width="268" height="5" rx="2" fill="#2459A6"/>
+<text x="1495.0" y="273" font-size="29" fill="#2459A6" font-weight="600" text-anchor="middle">Down 4</text>
+<text x="1495.0" y="313" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Conv 3×3, stride 2</text>
+<text x="1495.0" y="343" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">ResidualBlock(128)</text>
+<text x="1495.0" y="422" font-size="28" fill="#2459A6" font-weight="600" text-anchor="middle">128 × 16 × 16</text>
+<rect x="1680" y="230" width="270" height="220" rx="9" fill="#F0F5FB" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="1681" y="231" width="268" height="5" rx="2" fill="#2459A6"/>
+<text x="1815.0" y="273" font-size="29" fill="#2459A6" font-weight="600" text-anchor="middle">Latent head</text>
+<text x="1815.0" y="313" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">LeakyReLU(0.2)</text>
+<text x="1815.0" y="343" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Conv 3×3: 128 → 64</text>
+<text x="1815.0" y="422" font-size="28" fill="#2459A6" font-weight="600" text-anchor="middle">64 × 16 × 16</text>
+<rect x="2000" y="230" width="270" height="220" rx="9" fill="#FFF3DF" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="2001" y="231" width="268" height="5" rx="2" fill="#A35D12"/>
+<text x="2135.0" y="273" font-size="29" fill="#A35D12" font-weight="600" text-anchor="middle">Bottleneck z</text>
+<text x="2135.0" y="313" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">16,384 scalar values</text>
+<text x="2135.0" y="343" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">12× fewer than input</text>
+<text x="2135.0" y="422" font-size="28" fill="#A35D12" font-weight="600" text-anchor="middle">64 × 16 × 16</text>
+<polyline points="359,341 388,341" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="679,341 708,341" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="999,341 1028,341" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1319,341 1348,341" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1639,341 1668,341" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1959,341 1988,341" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="2135,450 2135,597" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="2169" y="531" font-size="23" fill="#53677D" font-weight="400" text-anchor="start">same z</text>
+<text x="82" y="565" font-size="25" fill="#008878" font-weight="600" text-anchor="start">DECODER  ←  four spatial upsampling stages; follow the arrows from the bottleneck</text>
+<rect x="2000" y="610" width="270" height="220" rx="9" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="2001" y="611" width="268" height="5" rx="2" fill="#008878"/>
+<text x="2135.0" y="653" font-size="29" fill="#008878" font-weight="600" text-anchor="middle">Decoder stem</text>
+<text x="2135.0" y="693" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Conv 3×3: 64 → 128</text>
+<text x="2135.0" y="723" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">ResidualBlock(128)</text>
+<text x="2135.0" y="802" font-size="28" fill="#008878" font-weight="600" text-anchor="middle">128 × 16 × 16</text>
+<rect x="1616" y="610" width="270" height="220" rx="9" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="1617" y="611" width="268" height="5" rx="2" fill="#008878"/>
+<text x="1751.0" y="653" font-size="29" fill="#008878" font-weight="600" text-anchor="middle">Up 1</text>
+<text x="1751.0" y="693" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Conv 3×3: 128 → 512</text>
+<text x="1751.0" y="723" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">PixelShuffle(2)</text>
+<text x="1751.0" y="753" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">ResidualBlock(128)</text>
+<text x="1751.0" y="802" font-size="28" fill="#008878" font-weight="600" text-anchor="middle">128 × 32 × 32</text>
+<rect x="1232" y="610" width="270" height="220" rx="9" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="1233" y="611" width="268" height="5" rx="2" fill="#008878"/>
+<text x="1367.0" y="653" font-size="29" fill="#008878" font-weight="600" text-anchor="middle">Up 2</text>
+<text x="1367.0" y="693" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Conv 3×3: 128 → 512</text>
+<text x="1367.0" y="723" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">PixelShuffle(2)</text>
+<text x="1367.0" y="753" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">ResidualBlock(128)</text>
+<text x="1367.0" y="802" font-size="28" fill="#008878" font-weight="600" text-anchor="middle">128 × 64 × 64</text>
+<rect x="848" y="610" width="270" height="220" rx="9" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="849" y="611" width="268" height="5" rx="2" fill="#008878"/>
+<text x="983.0" y="653" font-size="29" fill="#008878" font-weight="600" text-anchor="middle">Up 3</text>
+<text x="983.0" y="693" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Conv 3×3: 128 → 512</text>
+<text x="983.0" y="723" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">PixelShuffle(2)</text>
+<text x="983.0" y="753" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">ResidualBlock(128)</text>
+<text x="983.0" y="802" font-size="28" fill="#008878" font-weight="600" text-anchor="middle">128 × 128 × 128</text>
+<rect x="464" y="610" width="270" height="220" rx="9" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="465" y="611" width="268" height="5" rx="2" fill="#008878"/>
+<text x="599.0" y="653" font-size="29" fill="#008878" font-weight="600" text-anchor="middle">RGB head · Up 4</text>
+<text x="599.0" y="693" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">LeakyReLU(0.2)</text>
+<text x="599.0" y="723" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Conv 3×3: 128 → 12</text>
+<text x="599.0" y="753" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">PixelShuffle(2)</text>
+<text x="599.0" y="802" font-size="28" fill="#008878" font-weight="600" text-anchor="middle">3 × 256 × 256</text>
+<rect x="80" y="610" width="270" height="220" rx="9" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<rect x="81" y="611" width="268" height="5" rx="2" fill="#008878"/>
+<text x="215.0" y="653" font-size="29" fill="#008878" font-weight="600" text-anchor="middle">Reconstruction x̂</text>
+<text x="215.0" y="693" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Output shift: +0.5</text>
+<text x="215.0" y="723" font-size="22" fill="#53677D" font-weight="400" text-anchor="middle">Linear output; no sigmoid</text>
+<text x="215.0" y="802" font-size="28" fill="#008878" font-weight="600" text-anchor="middle">3 × 256 × 256</text>
+<polyline points="1988,721 1897,721" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1604,721 1513,721" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1220,721 1129,721" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="836,721 745,721" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="452,721 361,721" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="80,886 2290,886" fill="none" stroke="#CCD8E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="935" font-size="27" fill="#152B49" font-weight="600" text-anchor="start">Inside ResidualBlock(128): preserve the input and add a learned correction</text>
+<text x="82" y="971" font-size="22" fill="#53677D" font-weight="400" text-anchor="start">Both branches have shape 128 × h × w. Addition is element by element.</text>
+<text x="98" y="1123" font-size="31" fill="#152B49" font-weight="600" text-anchor="start">x</text>
+<polyline points="130,1115 205,1115" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="205" y="1074" width="170" height="82" rx="9" fill="#F0F5FB" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="290.0" y="1107" font-size="23" fill="#2459A6" font-weight="600" text-anchor="middle">LeakyReLU</text>
+<text x="290.0" y="1136" font-size="18" fill="#53677D" font-weight="400" text-anchor="middle">negative slope 0.2</text>
+<rect x="415" y="1074" width="170" height="82" rx="9" fill="#F0F5FB" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="500.0" y="1107" font-size="23" fill="#2459A6" font-weight="600" text-anchor="middle">Conv 3×3</text>
+<text x="500.0" y="1136" font-size="18" fill="#53677D" font-weight="400" text-anchor="middle">128 → 128</text>
+<rect x="625" y="1074" width="170" height="82" rx="9" fill="#F0F5FB" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="710.0" y="1107" font-size="23" fill="#2459A6" font-weight="600" text-anchor="middle">LeakyReLU</text>
+<text x="710.0" y="1136" font-size="18" fill="#53677D" font-weight="400" text-anchor="middle">negative slope 0.2</text>
+<rect x="835" y="1074" width="170" height="82" rx="9" fill="#F0F5FB" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="920.0" y="1107" font-size="23" fill="#2459A6" font-weight="600" text-anchor="middle">Conv 3×3</text>
+<text x="920.0" y="1136" font-size="18" fill="#53677D" font-weight="400" text-anchor="middle">128 → 128</text>
+<polyline points="380,1115 406,1115" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="590,1115 616,1115" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="800,1115 826,1115" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<polyline points="1013,1115 1063,1115" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<circle cx="1094" cy="1115" r="25" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="1094" y="1125" font-size="34" fill="#008878" font-weight="600" text-anchor="middle">+</text>
+<polyline points="1128,1115 1217,1115" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1230" y="1123" font-size="31" fill="#152B49" font-weight="600" text-anchor="start">y</text>
+<polyline points="155,1115 155,1024 1094,1024 1094,1081" fill="none" stroke="#2459A6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue-arrow)"/>
+<text x="622" y="1010" font-size="23" fill="#2459A6" font-weight="600" text-anchor="middle">Identity skip: unchanged x</text>
+<text x="635" y="1189" font-size="23" fill="#2459A6" font-weight="600" text-anchor="middle">Learned branch F(x)</text>
+<text x="635" y="1230" font-size="29" fill="#008878" font-weight="600" text-anchor="middle">y = x + F(x)</text>
+<polyline points="1295,920 1295,1247" fill="none" stroke="#CCD8E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1350" y="935" font-size="27" fill="#152B49" font-weight="600" text-anchor="start">Inside PixelShuffle(2): channels → space</text>
+<text x="1350" y="976" font-size="28" fill="#008878" font-weight="600" text-anchor="start">[4C, h, w]  →  [C, 2h, 2w]</text>
+<text x="1350" y="1017" font-size="22" fill="#53677D" font-weight="400" text-anchor="start">Example for one output channel:</text>
+<rect x="1360" y="1090" width="70" height="70" rx="9" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="1395" y="1135" font-size="31" fill="#008878" font-weight="600" text-anchor="middle">A</text>
+<rect x="1451" y="1090" width="70" height="70" rx="9" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="1486" y="1135" font-size="31" fill="#008878" font-weight="600" text-anchor="middle">B</text>
+<rect x="1542" y="1090" width="70" height="70" rx="9" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="1577" y="1135" font-size="31" fill="#008878" font-weight="600" text-anchor="middle">C</text>
+<rect x="1633" y="1090" width="70" height="70" rx="9" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="1668" y="1135" font-size="31" fill="#008878" font-weight="600" text-anchor="middle">D</text>
+<polyline points="1728,1125 1848,1125" fill="none" stroke="#708297" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1905" y="1055" width="70" height="70" rx="0" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="1940" y="1100" font-size="31" fill="#008878" font-weight="600" text-anchor="middle">A</text>
+<rect x="1975" y="1055" width="70" height="70" rx="0" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="2010" y="1100" font-size="31" fill="#008878" font-weight="600" text-anchor="middle">B</text>
+<rect x="1905" y="1125" width="70" height="70" rx="0" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="1940" y="1170" font-size="31" fill="#008878" font-weight="600" text-anchor="middle">C</text>
+<rect x="1975" y="1125" width="70" height="70" rx="0" fill="#ECF7F3" stroke="#CCD8E5" stroke-width="1.5"/>
+<text x="2010" y="1170" font-size="31" fill="#008878" font-weight="600" text-anchor="middle">D</text>
+<text x="1526" y="1216" font-size="24" fill="#53677D" font-weight="400" text-anchor="middle">4 channels × 1 × 1</text>
+<text x="1975" y="1216" font-size="24" fill="#53677D" font-weight="400" text-anchor="middle">1 channel × 2 × 2</text>
+<text x="2200" y="1102" font-size="23" fill="#53677D" font-weight="400" text-anchor="middle">Same values,</text>
+<text x="2200" y="1135" font-size="23" fill="#53677D" font-weight="400" text-anchor="middle">new positions.</text>
+<polyline points="80,1266 2290,1266" fill="none" stroke="#CCD8E5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="1302" font-size="23" fill="#53677D" font-weight="400" text-anchor="start">All convolutions: 3×3, padding 1; stride 1 except encoder downsampling. Baseline training: continuous latents + MSE.</text>
+<text x="82" y="1335" font-size="21" fill="#53677D" font-weight="400" text-anchor="start">Evaluation adds int8 quantization + Zstd; clipping and RGB8 rounding happen after reconstruction. Sources: zae/model.py; baseline_v3/config.yaml.</text>
+</g></svg>

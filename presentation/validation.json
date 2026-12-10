@@ -1,0 +1,31 @@
+{
+  "source_commit": "978a2fd4f205b1f3577582b7e9325e43a19ce74e",
+  "slide_count": 18,
+  "pdf_page_count": 18,
+  "embedded_notes": 18,
+  "boundaries": "passed",
+  "pinned_local_sources": "all exist at cited commit",
+  "new_experiment_slides": [
+    14,
+    15,
+    16
+  ],
+  "visual_review": "All 18 slides reviewed in rendered contact sheet; slides 5, 7 and 14\u201317 reviewed individually.",
+  "background": "white on all slides",
+  "new_experiment": "Actual Zstd byte-count loss with estimated finite-difference backward; no entropy proxy.",
+  "metrics_checked": {
+    "A_bpp": 1.5399712341546583,
+    "B_bpp": 1.4231778386166658,
+    "matched_psnr_saving": 0.03231272183949874
+  },
+  "artifacts": {
+    "Zstd_Optimized_Autoencoder_ENISo.pptx": {
+      "bytes": 609602,
+      "sha256": "40ab071820593e3dc73b04565f2b49e1cb153df0d09b7b0ac133d6efe1e6badc"
+    },
+    "Zstd_Optimized_Autoencoder_ENISo.pdf": {
+      "bytes": 932252,
+      "sha256": "e9f48a8c28f46c7bdcc8e9802ae8e8222f93e3f035be751242d664b4f0bd948f"
+    }
+  }
+}
