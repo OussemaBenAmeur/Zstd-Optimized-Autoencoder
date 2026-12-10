@@ -1,6 +1,6 @@
 # Zstd-Optimized Autoencoder — ENISo presentation
 
-An English, 16:9 presentation based on repository snapshot `978a2fd`, updated on 11 December 2026 with the completed actual-Zstd-size experiment.
+An English, 16:9 presentation based on repository snapshot `568e2fa`, updated on 11 December 2026 with the completed actual-Zstd-size experiment.
 
 **Authors:** Oussema Ben Ameur and Yacin Ben Kacem  
 **Academic supervisor:** Dr Mehrez Abdellaoui  
@@ -15,9 +15,9 @@ An English, 16:9 presentation based on repository snapshot `978a2fd`, updated on
 - [Slide content manifest](slide_manifest.json)
 - [Rebuild script](build_presentation.py)
 
-The 18-slide version follows the research process: state the reconstruction/storage problem, position it in the literature, train and refine our own architecture, select v3 as the learned baseline, retain JPEG as the external benchmark, and then test controlled A/B fine-tuning. Experiment tables remain central; three figures explain baseline selection, the quality–size comparison and the change in latent statistics.
+The 17-slide version follows the research process: state the reconstruction/storage problem, position it in the literature, train and refine our own architecture, select v3 as the learned baseline, retain JPEG as the external benchmark, and then test controlled A/B fine-tuning. Experiment tables remain central; the figures explain baseline selection and the measured quality–size tradeoffs. The latent-symbol histogram slide has been removed; the storage-cost estimate is introduced only briefly as one training tool.
 
-Allow approximately 15–18 minutes. The structure is:
+Allow approximately 14–17 minutes. The structure is:
 
 | Slides | Purpose |
 |---|---|
@@ -27,11 +27,10 @@ Allow approximately 15–18 minutes. The structure is:
 | 5–6 | Dataset, hardware, environment, Hydra and MLflow first; baseline architecture second |
 | 7 | Timeline: v1 → v2/calibration → v3 → gradient probe → entropy A/B → actual-size A/B |
 | 8 | Validation-learning curves and test-result table explain v3 selection |
-| 9–11 | Rate-loss experiments, matched A/B protocol and complete fine-tuning result table |
+| 9–11 | Reconstruction/storage objective, first matched A/B protocol and measured fine-tuning results |
 | 12 | Quality–size curves for A, selected B, JPEG and the v3 starting point |
-| 13 | Actual latent-symbol histograms explain why files become smaller |
-| 14–16 | Actual-size protocol, measured test curves, and comparison with the entropy study |
-| 17–18 | Conclusion, limits and final thank-you slide |
+| 13–15 | Actual-size protocol, measured test curves, and comparison with the entropy study |
+| 16–17 | Conclusion, limits and final thank-you slide |
 
 The timeline describes trial order and the reasoning behind each transition; calendar dates are not inferred. The calibration ablation reuses v1 weights rather than representing another training run. V3's step-29,000 checkpoint was chosen by validation PSNR; the accompanying table reports subsequent test measurements. V3 is the selected learned starting baseline; A is the equally fine-tuned reconstruction-only control; JPEG is an independent external codec benchmark.
 
