@@ -9,6 +9,7 @@
 | [`baseline_v3`](../experiments/baseline_v3/README.md) | `baseline_v3` | Stable reconstruction baseline and the common A/B starting point. |
 | [`zstd_finite_difference`](../experiments/zstd_finite_difference/README.md) | `zstd` | Measured Zstd-size loss, Gaussian probes, and the gradient review. |
 | [`zstd_ab_finetune`](../experiments/zstd_ab_finetune/README.md) | `zstd_finetune` | Matched A/B study using an entropy penalty and measuring actual int8 + Zstd files. |
+| [`zstd_actual_size`](../experiments/zstd_actual_size/README.md) | `zstd_actual_size` | Matched 2,000-step A/B study using measured Zstd file bytes and finite-difference gradients, batch 8, float32. |
 
 The shared entry points are `train.py`, `evaluate.py`, and `jpeg_reference.py`, with
 model, codec, and metric code in `zae/`. The training presets live in each experiment's

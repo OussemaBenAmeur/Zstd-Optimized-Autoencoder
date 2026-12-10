@@ -1,0 +1,7 @@
+defaults:
+  - /zstd_actual_size/config@_global_
+  - _self_
+
+hydra:
+  searchpath:
+    - pkg://experiments

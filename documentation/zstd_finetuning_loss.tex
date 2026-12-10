@@ -1,0 +1,218 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+
+\title{Understanding the Added Loss Term\\in the Zstd-Oriented Autoencoder}
+\author{Zstd-Optimized Autoencoder Project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{What are we trying to achieve?}
+
+An autoencoder transforms an image into latent features and reconstructs the image
+from those features. Good reconstruction alone does not guarantee that the latent
+features produce a small compressed file.
+
+During fine-tuning, Model B receives an additional penalty that encourages a latent
+symbol distribution with a lower estimated storage cost. The architecture and Zstd
+algorithm stay the same for Models A and B.
+
+\begin{equation}
+\boxed{
+\mathcal{L}_{B}
+= \underbrace{D(x,\hat{x})}_{\text{reconstruction error}}
++ \lambda\underbrace{\widehat{R}(z)}_{\text{estimated bits per image pixel}}
+}
+\end{equation}
+
+\begin{itemize}
+\item $x$: original image, with RGB values normalized to $[0,1]$.
+\item $\hat{x}$: reconstructed image during training.
+\item $z$: floating-point latent features produced by the encoder.
+\item $D$: mean squared error (MSE), averaged over pixels and RGB channels.
+\item $\widehat{R}$: a differentiable entropy-based estimate of storage cost.
+\item $\lambda$: the weight assigned to compression relative to reconstruction.
+\end{itemize}
+
+MSE asks the network to preserve image information. The rate penalty asks it to use
+symbols that are easier to encode. Model A uses $\lambda=0$; Model B was tested with
+$\lambda\in\{0.0003,0.001,0.003\}$.
+
+\section{Step 1: express latents in quantization units}
+
+Each latent channel $c$ has a fixed positive quantization scale $s_c$. At evaluation,
+the stored integer symbol at spatial position $(h,w)$ is
+\begin{equation}
+q_{c,h,w}
+=\operatorname{clip}\!\left(
+\operatorname{round}\!\left(\frac{z_{c,h,w}}{s_c}\right),-127,127
+\right).
+\end{equation}
+These symbols are stored as signed 8-bit integers. The decoder receives the
+dequantized latent $s_c q_{c,h,w}$ after Zstd decompression.
+
+Rounding does not provide useful ordinary gradients for training. Instead, both
+Models A and B use additive uniform noise at the decoder input:
+\begin{align}
+\epsilon_{c,h,w}&\sim\mathcal{U}(-\tfrac12,\tfrac12),\\
+\tilde{z}_{c,h,w}&=z_{c,h,w}+s_c\epsilon_{c,h,w},\\
+u_{c,h,w}&=\frac{\tilde{z}_{c,h,w}}{s_c}
+=\frac{z_{c,h,w}}{s_c}+\epsilon_{c,h,w}.
+\end{align}
+
+The training reconstruction is $\hat{x}=\operatorname{Decoder}(\tilde{z})$.
+The entropy penalty uses the noisy symbol units $u$, clipped to $[-127,127]$.
+This noise approximates rounding error; it is not exact integer quantization.
+The scales are frozen from the common v3 calibration and are identical for A and B.
+
+\section{Step 2: build a soft histogram}
+
+For each image separately, the implementation pools the symbols from \emph{all}
+latent channels and spatial positions into one histogram. It does not calculate
+one histogram for the entire batch or a separate rate penalty for each channel.
+
+A fractional symbol contributes to the two neighboring integer bins. For an
+interior value $u$, define
+\begin{equation}
+k=\lfloor u\rfloor,\qquad t=u-k.
+\end{equation}
+Its histogram contributions are
+\begin{equation}
+C_k\mathrel{+}=1-t,
+\qquad C_{k+1}\mathrel{+}=t.
+\end{equation}
+At the upper endpoint, $u=127$, the code uses $k=126$ and $t=1$, assigning all
+weight to bin 127. The same rule otherwise applies across the allowed range.
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Symbol value & Contribution to bin 2 & Contribution to bin 3\\
+\midrule
+2.3 & 0.7 & 0.3\\
+2.4 & 0.6 & 0.4\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Small changes in a symbol change these weights continuously. This makes the
+entropy estimate differentiable almost everywhere, allowing backpropagation
+through the histogram. This is an approximation to the hard integer histogram.
+
+\section{Step 3: calculate symbol entropy}
+
+If an image has $N$ latent symbols, the soft histogram counts sum to $N$.
+Normalize the counts to obtain probabilities:
+\begin{equation}
+p_j=\frac{C_j}{N},\qquad j\in\{-127,\ldots,127\}.
+\end{equation}
+The order-zero entropy is
+\begin{equation}
+\boxed{\mathcal{H}(p)=-\sum_j p_j\log_2 p_j}
+\qquad\text{bits per latent symbol}.
+\end{equation}
+The convention is $0\log_2 0=0$. The code clamps counts inside the logarithm
+for numerical stability.
+
+Entropy describes symbol unpredictability, ignoring their ordering. Many equally
+frequent symbols give higher entropy. Concentrating probability on a few symbols
+gives lower entropy. Zero is often a common symbol in the trained model, but the
+formula does not explicitly prefer zero over another dominant symbol.
+
+For example, two equally frequent symbols have entropy
+\begin{equation}
+-0.5\log_2(0.5)-0.5\log_2(0.5)=1\text{ bit/symbol}.
+\end{equation}
+If their probabilities become $0.9$ and $0.1$, entropy becomes
+\begin{equation}
+-0.9\log_2(0.9)-0.1\log_2(0.1)
+\approx0.469\text{ bits/symbol}.
+\end{equation}
+
+\section{Step 4: convert entropy into bits per image pixel}
+
+For an input image of height $H$ and width $W$, the rate estimate is
+\begin{equation}
+\boxed{\widehat{R}(z)=\frac{N}{HW}\,\mathcal{H}(p)}
+\qquad\text{bits per input image pixel (bpp)}.
+\end{equation}
+
+In this project's training configuration:
+\begin{align}
+\text{Input shape}&=3\times256\times256,\\
+\text{Latent shape}&=64\times16\times16,\\
+N&=16{,}384,\qquad HW=65{,}536.
+\end{align}
+Consequently,
+\begin{equation}
+\widehat{R}=0.25\,\mathcal{H}(p).
+\end{equation}
+An entropy of 4 bits per latent symbol corresponds to an estimated rate of
+1 bit per input image pixel. This example describes the entropy estimate,
+not a measured Zstd file size.
+
+For a batch of $B$ equally sized training crops, the actual training objective is
+\begin{equation}
+\mathcal{L}
+=\operatorname{MSE}(\hat{x},x)
++\lambda\frac{1}{B}\sum_{i=1}^{B}\widehat{R}(z_i).
+\end{equation}
+
+\section{What does the weight change?}
+
+For illustration, if the batch MSE is $0.001$, the mean rate estimate is
+1 bpp, and $\lambda=0.001$, then
+\begin{equation}
+\mathcal{L}=0.001+0.001\times1=0.002.
+\end{equation}
+These illustrative numbers show why the numerical value of $\lambda$ must be
+interpreted together with the units and magnitudes of both loss terms.
+
+A larger weight encourages lower estimated bitrate, usually at the expense of
+reconstruction quality. The encoder learns a different representation; the
+decoder adapts to reconstruct from that representation. The rate penalty depends
+directly on encoder outputs, while decoder parameters receive gradients through
+the reconstruction term.
+
+\section{Estimated entropy versus actual Zstd size}
+
+\textbf{The final optimizer differentiates soft entropy, not Zstd file bytes.}
+Zstd sizes are measured separately during training diagnostics and evaluation.
+The final evaluation uses actual rounding, clipping, int8 serialization, and Zstd,
+and counts the complete latent file including its metadata.
+
+Entropy is a useful approximation, but does not model repetition matching,
+block-level coding decisions, or file overhead. Two sequences can have the same
+histogram and entropy but different Zstd sizes because their symbol ordering
+differs. Order-zero entropy is therefore not a universal lower bound on what
+Zstd can achieve by exploiting sequence structure.
+
+An earlier experiment estimated gradients using actual Zstd sizes of paired
+Gaussian perturbations. That finite-difference method remains available in the
+code, but the final A/B fine-tuning uses the entropy method described here.
+
+\section{Where to find it in the implementation}
+
+\begin{itemize}
+\item \texttt{zae/losses.py}: \texttt{entropy\_bpp()} builds the soft histogram and
+calculates entropy in bits per input pixel.
+\item \texttt{train.py}: \texttt{forward\_train()} adds uniform quantization noise;
+the entropy branch adds the weighted rate estimate to MSE.
+\item \texttt{experiments/zstd\_ab\_finetune/config.yaml}: selects quantization
+noise, the entropy gradient, the frozen quantizer, and the fine-tuning schedule.
+\item \texttt{zae/codec.py}: implements actual quantization and Zstd serialization.
+\item \texttt{evaluate.py}: measures actual stored sizes and reconstruction quality.
+\end{itemize}
+
+Repository: \url{https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder}
+
+\end{document}

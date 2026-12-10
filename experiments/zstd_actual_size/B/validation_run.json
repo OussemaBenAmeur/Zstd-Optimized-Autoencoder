@@ -1,0 +1,5 @@
+{
+  "run_id": "bf3f81231dc7411b887ff2bd75895e1a",
+  "tracking_uri": "sqlite:////home/gnar/Desktop/myAcademicProjects/Zstd-Optimized-Autoencoder/mlflow.db",
+  "output_dir": "/home/gnar/Desktop/myAcademicProjects/Zstd-Optimized-Autoencoder/outputs/zstd_actual_size/B/validation"
+}
