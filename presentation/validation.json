@@ -1,5 +1,5 @@
 {
-  "source_commit": "0e8fad1ee92717fb1662b6da1f095f3bf444e2e3",
+  "source_commit": "d79fac1f9fd7ac74c0641521f845cee67ef18150",
   "slide_count": 20,
   "pdf_page_count": 20,
   "embedded_notes": 20,
@@ -9,7 +9,7 @@
     13,
     14
   ],
-  "visual_review": "Three new image-comparison slides reviewed individually in rendered PDF; corrected portrait trial label.",
+  "visual_review": "Slide 9 gradient explanation reviewed individually in rendered PDF; previous image comparisons and other layouts retained.",
   "background": "white on all slides",
   "new_experiment": "Measured Zstd file-size loss with an estimated finite-difference backward; no entropy proxy.",
   "metrics_checked": {
@@ -19,12 +19,12 @@
   },
   "artifacts": {
     "Zstd_Optimized_Autoencoder_ENISo.pptx": {
-      "bytes": 4250818,
-      "sha256": "ce3fca9f317919fcc10817b91704103bb31a23d3c8753346035331da10754ba7"
+      "bytes": 4251311,
+      "sha256": "a56ad92525616add95e6109ff0ffb3e6b01ff8efa274341df3ff3c98e371c521"
     },
     "Zstd_Optimized_Autoencoder_ENISo.pdf": {
-      "bytes": 1482054,
-      "sha256": "64530c7926d76a8ada2b935cd230b33ee0192734bb21442ca253992c801e8c3f"
+      "bytes": 1476578,
+      "sha256": "cb954372847b670af743f46b9fb35c1f2ed7c6f407f18700864effa4992640ab"
     }
   },
   "focus": "Original, reconstruction and shared-scale RGB error; measured Zstd file size versus reconstruction quality.",
@@ -44,5 +44,11 @@
     ],
     "full_image_metrics": "verified against saved per-image test CSVs",
     "crop_mae": "recomputed from RGB8 PNG panels"
+  },
+  "nondifferentiability_explanation": {
+    "slide": 9,
+    "experiments_4_and_6": "Paired compressed-size measurements estimate a gradient sent through the encoder.",
+    "experiment_5": "Backpropagation through a differentiable storage-cost estimate.",
+    "exact_derivative_through_zstd": false
   }
 }

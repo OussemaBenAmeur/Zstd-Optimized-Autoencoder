@@ -1,5 +1,5 @@
 {
-  "source_commit": "0e8fad1ee92717fb1662b6da1f095f3bf444e2e3",
+  "source_commit": "d79fac1f9fd7ac74c0641521f845cee67ef18150",
   "slide_count": 20,
   "slide_3_visible_words": 70,
   "design": {
@@ -120,13 +120,14 @@
     },
     {
       "number": 9,
-      "title": "Learning to reduce Zstd file size",
-      "section": "03 / Training objective",
-      "notes": "The objective is smaller measured Zstd files at comparable reconstruction quality. Model A optimizes reconstruction error. Model B adds a weighted storage-cost term. Lambda controls the tradeoff: reducing bytes without preserving quality is not sufficient. The first approach uses an entropy-based estimate of coding cost, because it supplies useful gradients. That estimate is general and is not the measured Zstd size. The follow-up instead uses measured compressed bytes and estimates its gradient from paired size measurements. In both studies the final assessment uses real Zstd files and the same PSNR and SSIM definitions. The presentation focuses on the measured quality\u2013size tradeoff rather than the internals of the estimate.",
+      "title": "Training when file size has no gradient",
+      "section": "03 / Non-differentiable compression",
+      "notes": "Quantization and Zstd return discrete byte counts. Zstd is not a differentiable PyTorch operation and supplies no ordinary backpropagation gradient. In experiments 4 and 6 we treat the codec as a black box. Starting from a latent, add a small random perturbation and subtract the same perturbation, quantize and compress both variants, then compare the complete file sizes. The size difference together with the perturbation direction estimates a gradient: it favors moving toward the smaller-file variant. Average over pairs, convert from symbol units to latent units, and backpropagate the estimate through the encoder. This targets Gaussian-smoothed size, not an exact derivative of discrete Zstd bytes, and does not guarantee that each optimizer step reduces file size. Experiment 4 used four paired directions and found very noisy estimates; it was a diagnostic, not a completed successful A/B training run. Experiment 6 used sixteen pairs, a smaller rate weight, common trained v3 weights and quantization-aware reconstruction in a matched A/B run. More pairs reduce sampling noise but do not eliminate it. Experiment 5 instead differentiates an approximate storage cost based on entropy and measures Zstd size separately. The reconstruction term uses ordinary backpropagation through the encoder and decoder in both fine-tuning studies; the size term directly supplies an encoder gradient only.",
       "sources": [
-        "Cahier_OussemaBenAmeur_YacinBenKacem.pdf",
-        "train.py",
         "zae/losses.py",
+        "train.py",
+        "experiments/zstd_finite_difference/review.md",
+        "experiments/zstd_ab_finetune/config.yaml",
         "experiments/zstd_actual_size/PROTOCOL.md"
       ]
     },

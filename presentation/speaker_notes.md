@@ -2,7 +2,7 @@
 
 Authors: Oussema Ben Ameur and Yacin Ben Kacem
 Academic supervisor: Dr Mehrez Abdellaoui
-Source commit: 0e8fad1ee92717fb1662b6da1f095f3bf444e2e3
+Source commit: d79fac1f9fd7ac74c0641521f845cee67ef18150
 
 20 slides, approximately 16–20 minutes. Problem and related work → experimental setup → architecture → baseline selection → fine-tuning results. V3 is the learned starting baseline; A is the matched additional-training control; JPEG is the external codec reference.
 
@@ -12,7 +12,7 @@ Introduce the two authors and Dr Mehrez Abdellaoui. The study uses an implemente
 
 Sources:
 
-- [Cahier_OussemaBenAmeur_YacinBenKacem.pdf](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/Cahier_OussemaBenAmeur_YacinBenKacem.pdf)
+- [Cahier_OussemaBenAmeur_YacinBenKacem.pdf](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/Cahier_OussemaBenAmeur_YacinBenKacem.pdf)
 
 ## 02. Presentation outline
 
@@ -27,10 +27,10 @@ The objective is more effective image compression using Zstd after a learned neu
 
 Sources:
 
-- [Cahier_OussemaBenAmeur_YacinBenKacem.pdf](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/Cahier_OussemaBenAmeur_YacinBenKacem.pdf)
-- [zae/model.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/zae/model.py)
-- [zae/codec.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/zae/codec.py)
-- [zae/losses.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/zae/losses.py)
+- [Cahier_OussemaBenAmeur_YacinBenKacem.pdf](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/Cahier_OussemaBenAmeur_YacinBenKacem.pdf)
+- [zae/model.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/zae/model.py)
+- [zae/codec.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/zae/codec.py)
+- [zae/losses.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/zae/losses.py)
 
 ## 04. Related work: learned image compression
 
@@ -48,11 +48,11 @@ DIV2K uses 780 training, 20 internal validation and 100 held-out test images. Tr
 
 Sources:
 
-- [documentation/usage.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/documentation/usage.md)
-- [experiments/baseline_v3/training/environment.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_v3/training/environment.json)
-- [experiments/zstd_actual_size/B/environment.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/B/environment.json)
-- [experiments/zstd_actual_size/results.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/results.json)
-- [zae/tracking.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/zae/tracking.py)
+- [documentation/usage.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/documentation/usage.md)
+- [experiments/baseline_v3/training/environment.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_v3/training/environment.json)
+- [experiments/zstd_actual_size/B/environment.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/B/environment.json)
+- [experiments/zstd_actual_size/results.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/results.json)
+- [zae/tracking.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/zae/tracking.py)
 
 ## 06. Baseline autoencoder architecture
 
@@ -60,9 +60,9 @@ We implemented a residual convolutional autoencoder and kept its architecture un
 
 Sources:
 
-- [zae/model.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/zae/model.py)
-- [zae/codec.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/zae/codec.py)
-- [experiments/baseline_v3/training/model_summary.txt](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_v3/training/model_summary.txt)
+- [zae/model.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/zae/model.py)
+- [zae/codec.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/zae/codec.py)
+- [experiments/baseline_v3/training/model_summary.txt](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_v3/training/model_summary.txt)
 
 ## 07. Experiment sequence
 
@@ -70,11 +70,11 @@ The order is v1, v2 and its calibration ablation, v3 selection, direct-Zstd grad
 
 Sources:
 
-- [experiments/baseline_5k/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_5k/README.md)
-- [experiments/baseline_v2/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_v2/README.md)
-- [experiments/baseline_v3/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_v3/README.md)
-- [experiments/zstd_finite_difference/review.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_finite_difference/review.md)
-- [experiments/zstd_ab_finetune/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/README.md)
+- [experiments/baseline_5k/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_5k/README.md)
+- [experiments/baseline_v2/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_v2/README.md)
+- [experiments/baseline_v3/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_v3/README.md)
+- [experiments/zstd_finite_difference/review.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_finite_difference/review.md)
+- [experiments/zstd_ab_finetune/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/README.md)
 
 ## 08. Baseline training and selection
 
@@ -82,23 +82,24 @@ The chart shows measured internal-validation PSNR against training updates. V1 h
 
 Sources:
 
-- [experiments/baseline_5k/training/history.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_5k/training/history.json)
-- [experiments/baseline_v2/training/history.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_v2/training/history.json)
-- [experiments/baseline_v3/training/history.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_v3/training/history.json)
-- [experiments/baseline_v3/training/training_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_v3/training/training_summary.json)
-- [experiments/baseline_v3/evaluation/summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_v3/evaluation/summary.json)
-- [experiments/baseline_v2/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_v2/README.md)
+- [experiments/baseline_5k/training/history.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_5k/training/history.json)
+- [experiments/baseline_v2/training/history.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_v2/training/history.json)
+- [experiments/baseline_v3/training/history.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_v3/training/history.json)
+- [experiments/baseline_v3/training/training_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_v3/training/training_summary.json)
+- [experiments/baseline_v3/evaluation/summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_v3/evaluation/summary.json)
+- [experiments/baseline_v2/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_v2/README.md)
 
-## 09. Learning to reduce Zstd file size
+## 09. Training when file size has no gradient
 
-The objective is smaller measured Zstd files at comparable reconstruction quality. Model A optimizes reconstruction error. Model B adds a weighted storage-cost term. Lambda controls the tradeoff: reducing bytes without preserving quality is not sufficient. The first approach uses an entropy-based estimate of coding cost, because it supplies useful gradients. That estimate is general and is not the measured Zstd size. The follow-up instead uses measured compressed bytes and estimates its gradient from paired size measurements. In both studies the final assessment uses real Zstd files and the same PSNR and SSIM definitions. The presentation focuses on the measured quality–size tradeoff rather than the internals of the estimate.
+Quantization and Zstd return discrete byte counts. Zstd is not a differentiable PyTorch operation and supplies no ordinary backpropagation gradient. In experiments 4 and 6 we treat the codec as a black box. Starting from a latent, add a small random perturbation and subtract the same perturbation, quantize and compress both variants, then compare the complete file sizes. The size difference together with the perturbation direction estimates a gradient: it favors moving toward the smaller-file variant. Average over pairs, convert from symbol units to latent units, and backpropagate the estimate through the encoder. This targets Gaussian-smoothed size, not an exact derivative of discrete Zstd bytes, and does not guarantee that each optimizer step reduces file size. Experiment 4 used four paired directions and found very noisy estimates; it was a diagnostic, not a completed successful A/B training run. Experiment 6 used sixteen pairs, a smaller rate weight, common trained v3 weights and quantization-aware reconstruction in a matched A/B run. More pairs reduce sampling noise but do not eliminate it. Experiment 5 instead differentiates an approximate storage cost based on entropy and measures Zstd size separately. The reconstruction term uses ordinary backpropagation through the encoder and decoder in both fine-tuning studies; the size term directly supplies an encoder gradient only.
 
 Sources:
 
-- [Cahier_OussemaBenAmeur_YacinBenKacem.pdf](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/Cahier_OussemaBenAmeur_YacinBenKacem.pdf)
-- [train.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/train.py)
-- [zae/losses.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/zae/losses.py)
-- [experiments/zstd_actual_size/PROTOCOL.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/PROTOCOL.md)
+- [zae/losses.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/zae/losses.py)
+- [train.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/train.py)
+- [experiments/zstd_finite_difference/review.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_finite_difference/review.md)
+- [experiments/zstd_ab_finetune/config.yaml](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/config.yaml)
+- [experiments/zstd_actual_size/PROTOCOL.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/PROTOCOL.md)
 
 ## 10. First fine-tuning protocol
 
@@ -106,8 +107,8 @@ V3 is the selected learned starting baseline. A is the reconstruction-only fine-
 
 Sources:
 
-- [experiments/zstd_ab_finetune/config.yaml](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/config.yaml)
-- [experiments/zstd_ab_finetune/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/README.md)
+- [experiments/zstd_ab_finetune/config.yaml](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/config.yaml)
+- [experiments/zstd_ab_finetune/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/README.md)
 
 ## 11. First fine-tuning results
 
@@ -115,10 +116,10 @@ These are the four recorded fine-tuning configurations at quantizer multiplier 1
 
 Sources:
 
-- [experiments/zstd_ab_finetune/ft_A_lambda0/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/ft_A_lambda0/test_summary.json)
-- [experiments/zstd_ab_finetune/ft_B_lambda0.0003/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/ft_B_lambda0.0003/test_summary.json)
-- [experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json)
-- [experiments/zstd_ab_finetune/ft_B_lambda0.003/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/ft_B_lambda0.003/test_summary.json)
+- [experiments/zstd_ab_finetune/ft_A_lambda0/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/ft_A_lambda0/test_summary.json)
+- [experiments/zstd_ab_finetune/ft_B_lambda0.0003/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/ft_B_lambda0.0003/test_summary.json)
+- [experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json)
+- [experiments/zstd_ab_finetune/ft_B_lambda0.003/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/ft_B_lambda0.003/test_summary.json)
 
 ## 12. Rate–distortion comparison
 
@@ -126,10 +127,10 @@ The figure contains measured A and selected-lambda B operating points, the origi
 
 Sources:
 
-- [experiments/zstd_ab_finetune/ab_curves.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/ab_curves.json)
-- [experiments/zstd_ab_finetune/jpeg_comparison.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/jpeg_comparison.json)
-- [experiments/references/jpeg/evaluation/jpeg_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/references/jpeg/evaluation/jpeg_summary.json)
-- [experiments/baseline_v3/evaluation/summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/baseline_v3/evaluation/summary.json)
+- [experiments/zstd_ab_finetune/ab_curves.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/ab_curves.json)
+- [experiments/zstd_ab_finetune/jpeg_comparison.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/jpeg_comparison.json)
+- [experiments/references/jpeg/evaluation/jpeg_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/references/jpeg/evaluation/jpeg_summary.json)
+- [experiments/baseline_v3/evaluation/summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/baseline_v3/evaluation/summary.json)
 
 ## 13. Fine-tuning with Zstd file size
 
@@ -137,10 +138,10 @@ This follow-up uses the existing ZstdSizeLoss custom autograd function. Forward 
 
 Sources:
 
-- [experiments/zstd_actual_size/PROTOCOL.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/PROTOCOL.md)
-- [experiments/zstd_actual_size/config.yaml](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/config.yaml)
-- [experiments/zstd_actual_size/results.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/results.json)
-- [zae/losses.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/zae/losses.py)
+- [experiments/zstd_actual_size/PROTOCOL.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/PROTOCOL.md)
+- [experiments/zstd_actual_size/config.yaml](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/config.yaml)
+- [experiments/zstd_actual_size/results.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/results.json)
+- [zae/losses.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/zae/losses.py)
 
 ## 14. Zstd file-size experiment: results
 
@@ -148,10 +149,10 @@ Both final checkpoints were evaluated on all 100 full-resolution test images wit
 
 Sources:
 
-- [experiments/zstd_actual_size/results.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/results.json)
-- [experiments/zstd_actual_size/A/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/A/test_summary.json)
-- [experiments/zstd_actual_size/B/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/B/test_summary.json)
-- [experiments/zstd_actual_size/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/README.md)
+- [experiments/zstd_actual_size/results.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/results.json)
+- [experiments/zstd_actual_size/A/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/A/test_summary.json)
+- [experiments/zstd_actual_size/B/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/B/test_summary.json)
+- [experiments/zstd_actual_size/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/README.md)
 
 ## 15. Fine-tuned reconstructions: penguin
 
@@ -159,10 +160,10 @@ These are measured reconstructions of held-out DIV2K image 0801.png from the Zst
 
 Sources:
 
-- [presentation/assets/visual_results/metrics.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/presentation/assets/visual_results/metrics.json)
-- [presentation/build_visual_results.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/presentation/build_visual_results.py)
-- [experiments/zstd_actual_size/A/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/A/test_per_image.csv)
-- [experiments/zstd_actual_size/B/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/B/test_per_image.csv)
+- [presentation/assets/visual_results/metrics.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/presentation/assets/visual_results/metrics.json)
+- [presentation/build_visual_results.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/presentation/build_visual_results.py)
+- [experiments/zstd_actual_size/A/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/A/test_per_image.csv)
+- [experiments/zstd_actual_size/B/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/B/test_per_image.csv)
 
 ## 16. Fine-tuned reconstructions: flower
 
@@ -170,10 +171,10 @@ These are measured reconstructions of held-out DIV2K image 0803.png from the Zst
 
 Sources:
 
-- [presentation/assets/visual_results/metrics.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/presentation/assets/visual_results/metrics.json)
-- [presentation/build_visual_results.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/presentation/build_visual_results.py)
-- [experiments/zstd_actual_size/A/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/A/test_per_image.csv)
-- [experiments/zstd_actual_size/B/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/B/test_per_image.csv)
+- [presentation/assets/visual_results/metrics.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/presentation/assets/visual_results/metrics.json)
+- [presentation/build_visual_results.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/presentation/build_visual_results.py)
+- [experiments/zstd_actual_size/A/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/A/test_per_image.csv)
+- [experiments/zstd_actual_size/B/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/B/test_per_image.csv)
 
 ## 17. Quantization trial: portrait
 
@@ -181,10 +182,10 @@ These are measured reconstructions of held-out DIV2K image 0855.png from the Zst
 
 Sources:
 
-- [presentation/assets/visual_results/metrics.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/presentation/assets/visual_results/metrics.json)
-- [presentation/build_visual_results.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/presentation/build_visual_results.py)
-- [experiments/zstd_actual_size/A/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/A/test_per_image.csv)
-- [experiments/zstd_actual_size/B/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/B/test_per_image.csv)
+- [presentation/assets/visual_results/metrics.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/presentation/assets/visual_results/metrics.json)
+- [presentation/build_visual_results.py](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/presentation/build_visual_results.py)
+- [experiments/zstd_actual_size/A/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/A/test_per_image.csv)
+- [experiments/zstd_actual_size/B/test_per_image.csv](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/B/test_per_image.csv)
 
 ## 18. Comparing the two training approaches
 
@@ -192,10 +193,10 @@ The outputs are directly comparable: identical architecture, frozen quantizer, Z
 
 Sources:
 
-- [experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json)
-- [experiments/zstd_actual_size/B/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/B/test_summary.json)
-- [experiments/zstd_actual_size/config.yaml](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/config.yaml)
-- [experiments/zstd_ab_finetune/config.yaml](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/config.yaml)
+- [experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json)
+- [experiments/zstd_actual_size/B/test_summary.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/B/test_summary.json)
+- [experiments/zstd_actual_size/config.yaml](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/config.yaml)
+- [experiments/zstd_ab_finetune/config.yaml](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/config.yaml)
 
 ## 19. Conclusions and limitations
 
@@ -203,10 +204,10 @@ V3 is the shared starting checkpoint and JPEG is the external reference. Entropy
 
 Sources:
 
-- [experiments/best/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/best/README.md)
-- [experiments/zstd_ab_finetune/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_ab_finetune/README.md)
-- [experiments/zstd_actual_size/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/README.md)
-- [experiments/zstd_actual_size/results.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/0e8fad1ee92717fb1662b6da1f095f3bf444e2e3/experiments/zstd_actual_size/results.json)
+- [experiments/best/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/best/README.md)
+- [experiments/zstd_ab_finetune/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_ab_finetune/README.md)
+- [experiments/zstd_actual_size/README.md](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/README.md)
+- [experiments/zstd_actual_size/results.json](https://github.com/OussemaBenAmeur/Zstd-Optimized-Autoencoder/blob/d79fac1f9fd7ac74c0641521f845cee67ef18150/experiments/zstd_actual_size/results.json)
 
 ## 20. Thank you
 

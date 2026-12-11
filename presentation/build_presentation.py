@@ -359,17 +359,22 @@ text(s,'+5.63 dB',8.69,4.98,3.9,.68,35,RED,True)
 text(s,'Test PSNR gain over v1',8.7,5.82,3.9,.42,18)
 rule_note(s,'Select v3’s step-29k weights and frozen scales. Keep JPEG as the external codec reference.')
 
-# 09 / Keep the optimization objective central; technical details stay in the code.
-s=slide('Learning to reduce Zstd file size','03 / Training objective',
-    'The objective is smaller measured Zstd files at comparable reconstruction quality. Model A optimizes reconstruction error. Model B adds a weighted storage-cost term. Lambda controls the tradeoff: reducing bytes without preserving quality is not sufficient. The first approach uses an entropy-based estimate of coding cost, because it supplies useful gradients. That estimate is general and is not the measured Zstd size. The follow-up instead uses measured compressed bytes and estimates its gradient from paired size measurements. In both studies the final assessment uses real Zstd files and the same PSNR and SSIM definitions. The presentation focuses on the measured quality–size tradeoff rather than the internals of the estimate.',
-    ['Cahier_OussemaBenAmeur_YacinBenKacem.pdf','train.py','zae/losses.py','experiments/zstd_actual_size/PROTOCOL.md'])
-text(s,'Training loss = reconstruction error + λ × storage cost',.8,1.94,11.8,.75,29,INK,False,SERIF)
-table(s,['Approach','What supplies the added cost?','What do we measure?'],[
-    ['First study','An estimated coding cost (entropy)','Measured Zstd bytes + PSNR / SSIM'],
-    ['Zstd file-size study','Measured Zstd-compressed file bytes','The same file-size and quality metrics'],
-],y=3.03,widths=[2.8,4.5,4.65],row_h=.93,size=20,highlight=1)
-text(s,'λ controls how much storage matters relative to reconstruction.',.8,5.79,11.7,.5,22,MUTED)
-rule_note(s,'The objective is smaller files at comparable quality; the estimate is only one training tool.')
+# 09 / Explain exactly what replaces the unavailable compressor derivative.
+s=slide('Training when file size has no gradient','03 / Non-differentiable compression',
+    'Quantization and Zstd return discrete byte counts. Zstd is not a differentiable PyTorch operation and supplies no ordinary backpropagation gradient. In experiments 4 and 6 we treat the codec as a black box. Starting from a latent, add a small random perturbation and subtract the same perturbation, quantize and compress both variants, then compare the complete file sizes. The size difference together with the perturbation direction estimates a gradient: it favors moving toward the smaller-file variant. Average over pairs, convert from symbol units to latent units, and backpropagate the estimate through the encoder. This targets Gaussian-smoothed size, not an exact derivative of discrete Zstd bytes, and does not guarantee that each optimizer step reduces file size. Experiment 4 used four paired directions and found very noisy estimates; it was a diagnostic, not a completed successful A/B training run. Experiment 6 used sixteen pairs, a smaller rate weight, common trained v3 weights and quantization-aware reconstruction in a matched A/B run. More pairs reduce sampling noise but do not eliminate it. Experiment 5 instead differentiates an approximate storage cost based on entropy and measures Zstd size separately. The reconstruction term uses ordinary backpropagation through the encoder and decoder in both fine-tuning studies; the size term directly supplies an encoder gradient only.',
+    ['zae/losses.py','train.py','experiments/zstd_finite_difference/review.md',
+     'experiments/zstd_ab_finetune/config.yaml','experiments/zstd_actual_size/PROTOCOL.md'])
+text(s,'Zstd returns discrete byte counts: ordinary backpropagation cannot pass through it.',
+     .8,1.91,11.8,.72,23,INK)
+table(s,['Experiment','How do we obtain a training gradient?','What happened?'],[
+    ['4 / Size probe','Compress z + noise and z − noise;\nuse the byte difference to estimate a gradient.',
+     '4 paired directions;\nvery noisy estimate.'],
+    ['5 / Estimated cost','Differentiate an approximate storage cost\n(entropy); measure Zstd size separately.',
+     'Backpropagate through\nthe storage-cost estimate.'],
+    ['6 / File-size study','Use the paired-compression estimate again;\nbackpropagate it through the encoder.',
+     '16 paired directions;\nfine-tune; smaller weight.'],
+],y=2.75,widths=[2.3,6.4,3.25],row_h=.9,size=18,highlight=2)
+rule_note(s,'Zstd is never differentiated: experiments 4/6 estimate gradients; experiment 5 differentiates a proxy.')
 
 # 10 / Three distinct references: v3 start, A matched-training control, JPEG codec.
 s=slide('First fine-tuning protocol','03 / Controlled A/B experiment',
@@ -382,7 +387,7 @@ table(s,['Controlled element','A / reconstruction control','B / compression-awar
     ['Training loss','MSE','MSE + λ × estimated coding cost'],
     ['Stored-file evaluation','Fixed int8 + Zstd; last.pt','Identical'],
 ],widths=[3.0,4.55,4.4],row_h=.72,size=18,highlight=3)
-rule_note(s,'The first study uses an entropy estimate for training; evaluation always measures measured Zstd files.')
+rule_note(s,'The first study uses an entropy estimate for training; evaluation always measures Zstd file sizes.')
 
 # 11 / All fine-tuning trials remain visible as a compact experiment table.
 s=slide('First fine-tuning results','04 / Fine-tuning results',
@@ -416,7 +421,7 @@ table(s,['Controlled element','A / reconstruction control','B / Zstd file-size p
     ['Loss','MSE','MSE + 0.0001 × real Zstd bpp'],
     ['Rate gradient','None','16 paired probes; σ = 1 symbol'],
 ],widths=[3.0,4.55,4.4],row_h=.72,size=18,highlight=3)
-rule_note(s,'Measured bytes define the loss; backward is a finite-difference estimate, with sampling variance.')
+rule_note(s,'Measured bytes define the loss; paired size changes estimate the gradient sent to the encoder.')
 
 # 15 / Quantized test measurements and the matched control curve.
 s=slide('Zstd file-size experiment: results','05 / Measured-size results',

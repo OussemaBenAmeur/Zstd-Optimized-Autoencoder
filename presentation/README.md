@@ -1,6 +1,6 @@
 # Zstd-Optimized Autoencoder — ENISo presentation
 
-An English, 16:9 presentation based on repository snapshot `0e8fad1`, updated on 11 December 2026 with the completed measured-Zstd-size experiment.
+An English, 16:9 presentation based on repository snapshot `d79fac1`, updated on 11 December 2026 with the completed measured-Zstd-size experiment.
 
 **Authors:** Oussema Ben Ameur and Yacin Ben Kacem  
 **Academic supervisor:** Dr Mehrez Abdellaoui  
@@ -27,7 +27,8 @@ Allow approximately 16–20 minutes. The structure is:
 | 5–6 | Dataset, hardware, environment, Hydra and MLflow first; baseline architecture second |
 | 7 | Timeline: v1 → v2/calibration → v3 → gradient probe → entropy A/B → measured-size A/B |
 | 8 | Validation-learning curves and test-result table explain v3 selection |
-| 9–11 | Reconstruction/storage objective, first matched A/B protocol and measured fine-tuning results |
+| 9 | Non-differentiable size: paired compression measurements for experiments 4/6 versus a differentiable estimate for experiment 5 |
+| 10–11 | First matched A/B protocol and measured fine-tuning results |
 | 12 | Quality–size curves for A, selected B, JPEG and the v3 starting point |
 | 13–14 | Zstd file-size protocol and measured test curves |
 | 15–17 | Original, reconstruction and shared-scale error maps for two fine-tuned runs and a quantization trial |
@@ -82,3 +83,11 @@ DIV2K test images and both fine-tuning checkpoints must be present:
 ```
 
 [Visual metrics and provenance](assets/visual_results/metrics.json)
+
+Slide 9 explicitly separates the measured loss value from the backward gradient.
+Experiments 4 and 6 compare compressed sizes after opposite latent perturbations,
+then backpropagate the estimated gradient through the encoder. Experiment 5
+differentiates a storage-cost estimate. No experiment computes an exact derivative
+through Zstd itself. The paired method targets smoothed size and remains noisy;
+the four-direction diagnostic is distinguished from the completed sixteen-direction
+fine-tuning study.
