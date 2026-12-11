@@ -1,15 +1,15 @@
 {
-  "source_commit": "619bec40cf2437ed2b1c70ae6005b05f20eb1860",
-  "slide_count": 14,
-  "pdf_page_count": 14,
-  "embedded_notes": 14,
+  "source_commit": "104cf3eb90840e4f2b035fac7004042dab39ed21",
+  "slide_count": 15,
+  "pdf_page_count": 15,
+  "embedded_notes": 15,
   "boundaries": "passed",
   "pinned_local_sources": "all exist at cited commit",
   "new_experiment_slides": [
     9,
     10
   ],
-  "visual_review": "Experiment-summary and zeroth-order slides reviewed individually in rendered PDF; existing comparison-image layouts retained.",
+  "visual_review": "Slide 11 comparison graph reviewed individually in rendered PDF; preceding short section and image layouts preserved.",
   "background": "white on all slides",
   "new_experiment": "Measured Zstd file-size loss with an estimated finite-difference backward; no entropy proxy.",
   "metrics_checked": {
@@ -19,19 +19,19 @@
   },
   "artifacts": {
     "Zstd_Optimized_Autoencoder_ENISo.pptx": {
-      "bytes": 4001783,
-      "sha256": "02e8774fbe4b0e97d5391bb9427a97cb7e2691c9209812f509c4291621f9d737"
+      "bytes": 4137246,
+      "sha256": "a714e9a78434aa2af839bf1383a9bda16b19870eafdeb6ef2c78073f9a1ccb77"
     },
     "Zstd_Optimized_Autoencoder_ENISo.pdf": {
-      "bytes": 1160052,
-      "sha256": "aec6f5a95323bd17b5a0339a7b645f087161419c2a4e8518a9504b328a44d495"
+      "bytes": 1305342,
+      "sha256": "095dee648a729aa635ada8cbc6ee813356410c6b70c916f2a0e1e4c21058d12c"
     }
   },
   "focus": "Trial summary, zeroth-order optimization, original/reconstruction/error pictures, thank you.",
   "visual_comparison_slides": [
-    11,
     12,
-    13
+    13,
+    14
   ],
   "visual_assets": {
     "source_images": 3,
@@ -50,5 +50,25 @@
     "method": "Zeroth-order paired size measurements estimate the gradient sent through the encoder.",
     "exact_derivative_through_zstd": false
   },
-  "experiment_5": "Table entries only; one operating point; no dedicated protocol, results, curve or comparison slides."
+  "experiment_5": "One operating point in experiment table and comparison graph; no dedicated method section.",
+  "comparison_graph": {
+    "slide": 11,
+    "sources": [
+      "v3 baseline",
+      "trial 6 A",
+      "trial 6 B",
+      "trial 5 single reference point",
+      "JPEG"
+    ],
+    "test_images": 100,
+    "x": "measured complete file bpp",
+    "y": "mean image PSNR",
+    "trial_6_quantizer_multipliers": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "lines": "connect measured operating points"
+  }
 }

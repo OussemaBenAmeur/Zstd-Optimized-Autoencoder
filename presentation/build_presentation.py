@@ -47,6 +47,7 @@ BASE={key:load(f'experiments/{folder}/evaluation/summary.json')['int8']
 FIFTH=load('experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json')['int8']
 ACTUAL=load('experiments/zstd_actual_size/results.json')
 VISUALS=load('presentation/assets/visual_results/metrics.json')
+JPEG=load('experiments/references/jpeg/evaluation/jpeg_summary.json')['curve']
 
 
 
@@ -85,7 +86,35 @@ def baseline_chart():
     return save_chart(fig,'editorial_baseline_history')
 
 
-CHART={'baseline':baseline_chart()}
+def trial_comparison_chart():
+    fig,ax=plt.subplots(figsize=(11.6,4.5))
+    jpeg=[p for p in JPEG if .30 <= p['bpp'] <= 1.82]
+    assert all(p['images']==100 for p in JPEG)
+    ax.plot([p['bpp'] for p in jpeg],[p['psnr_mean'] for p in jpeg],
+            color='#828A84',ls='--',marker='o',markersize=4,lw=2,label='JPEG reference')
+    for arm,ink,marker,label in [('A',INK,'o','Trial 6 A / reconstruction control'),
+                               ('B',RED,'s','Trial 6 B / Zstd file-size penalty')]:
+        points=sorted((v['bpp_after_zstd'],v['psnr_mean'])
+                      for k,v in ACTUAL['arms'][arm]['test'].items() if k.startswith('int8'))
+        ax.plot([x for x,y in points],[y for x,y in points],color='#'+ink,
+                marker=marker,markersize=6,lw=2.4,label=label)
+    ax.scatter([BASE['v3']['bpp_after_zstd']],[BASE['v3']['psnr_mean']],
+               marker='*',s=190,color='#'+GREEN,edgecolor='white',linewidth=.7,
+               zorder=8,label='v3 baseline / one operating point')
+    ax.annotate('v3',xy=(BASE['v3']['bpp_after_zstd'],BASE['v3']['psnr_mean']),
+                xytext=(1.47,34.25),color='#'+GREEN,fontsize=13,
+                arrowprops={'arrowstyle':'-','color':'#'+GREEN,'lw':1})
+    ax.scatter([FIFTH['bpp_after_zstd']],[FIFTH['psnr_mean']],marker='D',s=65,
+               color='#8D7144',edgecolor='white',linewidth=.7,zorder=7,
+               label='Trial 5 / single reference point')
+    ax.set(xlabel='Compressed file rate (bits/pixel) ↓',ylabel='Mean test PSNR (dB) ↑',
+           xlim=(.30,1.82),ylim=(27.5,37))
+    ax.grid(linewidth=.65);ax.set_axisbelow(True)
+    ax.legend(loc='upper left',fontsize=11,labelspacing=.65)
+    return save_chart(fig,'zstd_trials_vs_jpeg')
+
+
+CHART={'baseline':baseline_chart(),'trials':trial_comparison_chart()}
 cairosvg.svg2png(url=str(ASSETS/'eniso.svg'),write_to=str(ASSETS/'eniso.png'),output_width=900)
 
 prs=Presentation();prs.slide_width=Inches(13.333333);prs.slide_height=Inches(7.5)
@@ -219,7 +248,7 @@ text(s,'2026–2027',.75,6.71,4,.25,12,MUTED)
 
 # 02 / The outline mirrors the measured decisions.
 s=slide('Presentation outline','Outline',
-    'The presentation contains 14 slides. We first position the problem in the literature, then describe our model and shared setup, follow the experimental sequence and baseline selection, and conclude with the controlled A/B evidence. The state-of-the-art material is context, not an additional set of reproduced benchmarks.')
+    'The presentation contains 15 slides. We first position the problem in the literature, then describe our model and shared setup, follow the experimental sequence and baseline selection, and conclude with the controlled A/B evidence. The state-of-the-art material is context, not an additional set of reproduced benchmarks.')
 for i,(title,desc) in enumerate([
     ('Problem and related work','Neural preprocessing for Zstd; related rate–distortion methods.'),
     ('Experimental setup and architecture','Dataset, environment, hardware and residual autoencoder.'),
@@ -345,6 +374,15 @@ text(s,'Repeat with random directions and average the estimates.',.8,5.18,11.8,.
 text(s,'MSE preserves reconstruction quality; the size penalty encourages smaller files.',.8,5.92,11.8,.42,20,MUTED)
 rule_note(s,'The gradient is estimated from file-size measurements; Zstd itself is never differentiated.')
 
+# 11 / A single comparison graph, without another method section.
+s=slide('v3, Zstd fine-tuning trials and JPEG','04 / Quality versus file size',
+    'All points come from saved measurements on the same 100 full-resolution DIV2K test images. Lower bits per pixel means smaller complete files; higher mean image PSNR means better reconstruction. V3 is shown at its recorded int8+Zstd operating point, 1.530628 bpp and 33.046795 dB. Trial 6 A and B each have measured quantizer multipliers 1,2,4,8, connected as curves. A is the matched reconstruction-only fine-tuning control; B adds the measured Zstd file-size penalty. Their architecture, frozen scales and Zstd settings agree. Trial 5 is retained only as its already stated single operating point, 0.735242 bpp and 31.815383 dB; no additional method discussion or sweep is introduced. JPEG is the shared measured Pillow/libjpeg benchmark with 4:2:0 subsampling and optimized tables. The plot includes its measured settings in the shown 0.30–1.82 bpp window. The v3 marker nearly overlaps the highest-rate A point because their recorded rates and PSNR are very close; no points are moved or jittered. Lines connect measured settings, not new measurements. Trial 4 has no completed test curve and is not plotted. Training budgets differ across trials, so the figure compares delivered codecs rather than isolating the effect of each training method. All neural sizes include the Zstd latent-file metadata; shared decoder weights are reported separately.',
+    ['experiments/baseline_v3/evaluation/summary.json','experiments/zstd_actual_size/A/test_summary.json',
+     'experiments/zstd_actual_size/B/test_summary.json','experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json',
+     'experiments/references/jpeg/evaluation/jpeg_summary.json'])
+image(s,CHART['trials'],.7,1.82,11.95,4.52)
+rule_note(s,'100 test images. Lower rate and higher PSNR are better; points are measured settings, joined by lines.')
+
 # Visual results from saved fine-tuned weights, with a shared error-map scale.
 def reconstruction_slide(name, title, rows):
     entry=VISUALS['images'][name]
@@ -403,7 +441,7 @@ text(s,'Academic supervisor: Dr Mehrez Abdellaoui',.76,6.0,11.4,.6,24,MUTED)
 
 
 # Authoring safeguards: facts and layout, without rerunning model training.
-assert len(prs.slides)==14
+assert len(prs.slides)==15
 assert ACTUAL['arms']['B']['test']['int8']['images']==100
 assert abs(FIFTH['bpp_after_zstd']-0.7352421111207054)<1e-12
 slide3_words=sum(len(sh.text.split()) for sh in prs.slides[2].shapes if sh.has_text_frame)
@@ -421,7 +459,7 @@ pptx=OUT/'Zstd_Optimized_Autoencoder_ENISo.pptx';prs.save(pptx)
 notes=['# Speaker notes — Zstd-Optimized Autoencoder','',
        'Authors: Oussema Ben Ameur and Yacin Ben Kacem',
        'Academic supervisor: Dr Mehrez Abdellaoui',f'Source commit: {COMMIT}','',
-       '14 slides, approximately 12–15 minutes. Problem and related work → setup → architecture → baseline selection → trial summary → zeroth-order optimization → image comparisons → thank you. '
+       '15 slides, approximately 13–16 minutes. Problem and related work → setup → architecture → baseline selection → trial summary → zeroth-order optimization → codec comparison graph → image comparisons → thank you. '
        'V3 is the learned starting baseline; A is the matched additional-training control; JPEG is the external codec reference.','']
 for e in SLIDES:
     notes += [f'## {e["number"]:02d}. {e["title"]}','',e['notes'],'','Sources:','']
@@ -429,10 +467,10 @@ for e in SLIDES:
     notes.append('')
 (OUT/'speaker_notes.md').write_text('\n'.join(notes))
 (OUT/'slide_manifest.json').write_text(json.dumps({
-    'source_commit':COMMIT,'slide_count':14,'slide_3_visible_words':slide3_words,
+    'source_commit':COMMIT,'slide_count':15,'slide_3_visible_words':slide3_words,
     'design':{'style':'Editorial academic','background':PAPER,'ink':INK,'accent':RED,'heading_font':SERIF,'body_font':FONT},
     'measured_size_hardware':{'gpu':'NVIDIA RTX 4050 Laptop GPU','vram':'6 GB','system_ram':'approximately 16 GB','provenance':'Measured local run; archived environments retain prior-run provenance'},
     'reference_roles':{'v3':'Selected learned baseline and shared initialization','A':'Matched reconstruction-only fine-tuning control','JPEG':'External conventional codec benchmark'},
     'literature_sources':PAPERS,'slides':SLIDES},indent=2))
-print(f'Created {pptx.name}: 14 slides; slide 3 contains {slide3_words} visible words.')
+print(f'Created {pptx.name}: 15 slides; slide 3 contains {slide3_words} visible words.')
 print('Verified result values, cited files and all element boundaries.')

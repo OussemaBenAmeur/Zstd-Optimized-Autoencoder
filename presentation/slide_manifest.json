@@ -1,6 +1,6 @@
 {
-  "source_commit": "619bec40cf2437ed2b1c70ae6005b05f20eb1860",
-  "slide_count": 14,
+  "source_commit": "104cf3eb90840e4f2b035fac7004042dab39ed21",
+  "slide_count": 15,
   "slide_3_visible_words": 70,
   "design": {
     "style": "Editorial academic",
@@ -41,7 +41,7 @@
       "number": 2,
       "title": "Presentation outline",
       "section": "Outline",
-      "notes": "The presentation contains 14 slides. We first position the problem in the literature, then describe our model and shared setup, follow the experimental sequence and baseline selection, and conclude with the controlled A/B evidence. The state-of-the-art material is context, not an additional set of reproduced benchmarks.",
+      "notes": "The presentation contains 15 slides. We first position the problem in the literature, then describe our model and shared setup, follow the experimental sequence and baseline selection, and conclude with the controlled A/B evidence. The state-of-the-art material is context, not an additional set of reproduced benchmarks.",
       "sources": []
     },
     {
@@ -144,6 +144,19 @@
     },
     {
       "number": 11,
+      "title": "v3, Zstd fine-tuning trials and JPEG",
+      "section": "04 / Quality versus file size",
+      "notes": "All points come from saved measurements on the same 100 full-resolution DIV2K test images. Lower bits per pixel means smaller complete files; higher mean image PSNR means better reconstruction. V3 is shown at its recorded int8+Zstd operating point, 1.530628 bpp and 33.046795 dB. Trial 6 A and B each have measured quantizer multipliers 1,2,4,8, connected as curves. A is the matched reconstruction-only fine-tuning control; B adds the measured Zstd file-size penalty. Their architecture, frozen scales and Zstd settings agree. Trial 5 is retained only as its already stated single operating point, 0.735242 bpp and 31.815383 dB; no additional method discussion or sweep is introduced. JPEG is the shared measured Pillow/libjpeg benchmark with 4:2:0 subsampling and optimized tables. The plot includes its measured settings in the shown 0.30\u20131.82 bpp window. The v3 marker nearly overlaps the highest-rate A point because their recorded rates and PSNR are very close; no points are moved or jittered. Lines connect measured settings, not new measurements. Trial 4 has no completed test curve and is not plotted. Training budgets differ across trials, so the figure compares delivered codecs rather than isolating the effect of each training method. All neural sizes include the Zstd latent-file metadata; shared decoder weights are reported separately.",
+      "sources": [
+        "experiments/baseline_v3/evaluation/summary.json",
+        "experiments/zstd_actual_size/A/test_summary.json",
+        "experiments/zstd_actual_size/B/test_summary.json",
+        "experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json",
+        "experiments/references/jpeg/evaluation/jpeg_summary.json"
+      ]
+    },
+    {
+      "number": 12,
       "title": "Fine-tuned reconstructions: penguin",
       "section": "05 / Fine-tuned visual results",
       "notes": "These are measured reconstructions of held-out DIV2K image 0801.png from the Zstd file-size study. Both models have 2,000 updates from the common v3 checkpoint. The original and reconstruction panels show identical 384-square center crops from full-resolution encoding and decoding. Reconstructions are produced by quantizing, serializing, Zstd-compressing, decompressing, dequantizing and decoding, then rounding to RGB8. The reported PSNR and bpp refer to the whole image, not the crop. Error is the mean absolute RGB difference in 8-bit intensity units, displayed with the same magma scale from 0 to 32 in every panel; dark means smaller error, bright means larger error, and values above 32 saturate. No panel is normalized independently. Rows A and B denote different fine-tuning runs. Rows B \u00d71 and B \u00d78 denote the same trained model with different quantizer steps, not additional training runs. These examples illustrate individual images and do not replace the 100-image aggregate comparison.",
@@ -155,7 +168,7 @@
       ]
     },
     {
-      "number": 12,
+      "number": 13,
       "title": "Fine-tuned reconstructions: flower",
       "section": "05 / Fine-tuned visual results",
       "notes": "These are measured reconstructions of held-out DIV2K image 0803.png from the Zstd file-size study. Both models have 2,000 updates from the common v3 checkpoint. The original and reconstruction panels show identical 384-square center crops from full-resolution encoding and decoding. Reconstructions are produced by quantizing, serializing, Zstd-compressing, decompressing, dequantizing and decoding, then rounding to RGB8. The reported PSNR and bpp refer to the whole image, not the crop. Error is the mean absolute RGB difference in 8-bit intensity units, displayed with the same magma scale from 0 to 32 in every panel; dark means smaller error, bright means larger error, and values above 32 saturate. No panel is normalized independently. Rows A and B denote different fine-tuning runs. Rows B \u00d71 and B \u00d78 denote the same trained model with different quantizer steps, not additional training runs. These examples illustrate individual images and do not replace the 100-image aggregate comparison.",
@@ -167,7 +180,7 @@
       ]
     },
     {
-      "number": 13,
+      "number": 14,
       "title": "Quantization trial: portrait",
       "section": "05 / Fine-tuned visual results",
       "notes": "These are measured reconstructions of held-out DIV2K image 0855.png from the Zstd file-size study. Both models have 2,000 updates from the common v3 checkpoint. The original and reconstruction panels show identical 384-square center crops from full-resolution encoding and decoding. Reconstructions are produced by quantizing, serializing, Zstd-compressing, decompressing, dequantizing and decoding, then rounding to RGB8. The reported PSNR and bpp refer to the whole image, not the crop. Error is the mean absolute RGB difference in 8-bit intensity units, displayed with the same magma scale from 0 to 32 in every panel; dark means smaller error, bright means larger error, and values above 32 saturate. No panel is normalized independently. Rows A and B denote different fine-tuning runs. Rows B \u00d71 and B \u00d78 denote the same trained model with different quantizer steps, not additional training runs. These examples illustrate individual images and do not replace the 100-image aggregate comparison.",
@@ -179,7 +192,7 @@
       ]
     },
     {
-      "number": 14,
+      "number": 15,
       "title": "Thank you",
       "section": "ENISo",
       "notes": "Thank the audience, credit both authors and academic supervisor Dr Mehrez Abdellaoui, and invite questions about zeroth-order file-size optimization, reconstruction quality and the displayed error maps.",

@@ -1,6 +1,6 @@
 # Zstd-Optimized Autoencoder — ENISo presentation
 
-An English, 16:9, 14-slide presentation focused on Zstd file-size optimization and reconstructed images. Source evidence is pinned to commit `619bec4`; updated 11 December 2026.
+An English, 16:9, 15-slide presentation focused on Zstd file-size optimization and reconstructed images. Source evidence is pinned to commit `104cf3e`; updated 11 December 2026.
 
 **Authors:** Oussema Ben Ameur and Yacin Ben Kacem  
 **Academic supervisor:** Dr Mehrez Abdellaoui  
@@ -15,7 +15,7 @@ An English, 16:9, 14-slide presentation focused on Zstd file-size optimization a
 - [Slide manifest](slide_manifest.json)
 - [Validation](validation.json)
 
-Allow approximately 12–15 minutes.
+Allow approximately 13–16 minutes.
 
 | Slides | Content |
 |---|---|
@@ -23,10 +23,11 @@ Allow approximately 12–15 minutes.
 | 3–4 | Compression objective and related work |
 | 5–6 | Dataset, environment, Hydra/MLflow, and residual autoencoder |
 | 7–8 | Experiment sequence and baseline selection |
-| 9 | Compact summary of experiments 4, 5 and 6; experiment 5 has one operating point and no dedicated section |
+| 9 | Compact summary of experiments 4, 5 and 6; experiment 5 has one operating point and no dedicated method section |
 | 10 | Non-differentiability and zeroth-order optimization: perturb → quantize/compress → compare bytes → update encoder |
-| 11–13 | Original, reconstructed and error-map comparisons |
-| 14 | Thank you |
+| 11 | One graph comparing v3, trial 6 A/B, the single trial-5 reference point, and JPEG |
+| 12–14 | Original, reconstructed and error-map comparisons |
+| 15 | Thank you |
 
 The method uses measured compressed sizes to estimate the gradient of smoothed file size. The estimated gradient is then backpropagated through the encoder; no exact derivative through Zstd is claimed. The reconstruction term retains ordinary backpropagation. The four-direction diagnostic is distinguished from the sixteen-direction fine-tuning run. Sampling variance and smoothing bias remain.
 
@@ -56,3 +57,9 @@ The deck builds from committed measurements and image assets without training or
 ```
 
 Slides have editable text and tables, embedded notes, white backgrounds, Source Serif Pro headings, Source Sans Pro body text and a restrained red accent. The PDF preserves the reviewed fonts and layout. The ENISo logo attribution is in [assets/eniso_attribution.txt](assets/eniso_attribution.txt).
+
+The comparison graph uses mean test PSNR versus measured complete file bpp. Trial
+6 A and B curves connect the four measured quantizer settings; v3 and trial 5
+are single operating points. JPEG uses the shared measured benchmark. All use
+the same 100 full-resolution images. Budgets differ across trials, and the
+figure is not an equal-budget comparison of training methods.
