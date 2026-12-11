@@ -44,7 +44,8 @@ def load(path): return json.loads((ROOT/path).read_text())
 
 BASE={key:load(f'experiments/{folder}/evaluation/summary.json')['int8']
       for key,folder in [('v1','baseline_5k'),('v2','baseline_v2'),('v3','baseline_v3')]}
-FIFTH=load('experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json')['int8']
+FIFTH_RUN=load('experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json')
+FIFTH=FIFTH_RUN['int8']
 ACTUAL=load('experiments/zstd_actual_size/results.json')
 VISUALS=load('presentation/assets/visual_results/metrics.json')
 JPEG=load('experiments/references/jpeg/evaluation/jpeg_summary.json')['curve']
@@ -88,7 +89,7 @@ def baseline_chart():
 
 def trial_comparison_chart():
     fig,ax=plt.subplots(figsize=(11.6,4.5))
-    jpeg=[p for p in JPEG if .30 <= p['bpp'] <= 1.82]
+    jpeg=JPEG
     assert all(p['images']==100 for p in JPEG)
     ax.plot([p['bpp'] for p in jpeg],[p['psnr_mean'] for p in jpeg],
             color='#828A84',ls='--',marker='o',markersize=4,lw=2,label='JPEG reference')
@@ -104,11 +105,21 @@ def trial_comparison_chart():
     ax.annotate('v3',xy=(BASE['v3']['bpp_after_zstd'],BASE['v3']['psnr_mean']),
                 xytext=(1.47,34.25),color='#'+GREEN,fontsize=13,
                 arrowprops={'arrowstyle':'-','color':'#'+GREEN,'lw':1})
-    ax.scatter([FIFTH['bpp_after_zstd']],[FIFTH['psnr_mean']],marker='D',s=65,
-               color='#8D7144',edgecolor='white',linewidth=.7,zorder=7,
-               label='Trial 5 / single reference point')
-    ax.set(xlabel='Compressed file rate (bits/pixel) ↓',ylabel='Mean test PSNR (dB) ↑',
-           xlim=(.30,1.82),ylim=(27.5,37))
+    fifth=sorted((v['bpp_after_zstd'],v['psnr_mean'])
+                 for key,v in FIFTH_RUN.items() if key.startswith('int8'))
+    assert len(fifth)==6
+    ax.plot([x for x,y in fifth],[y for x,y in fifth],marker='D',markersize=5,
+            color='#8D7144',lw=2.2,zorder=7,label='Trial 5 B / λ = 0.001')
+    all_points=fifth+[(p['bpp'],p['psnr_mean']) for p in jpeg]
+    for arm in ['A','B']:
+        all_points += [(v['bpp_after_zstd'],v['psnr_mean'])
+                       for key,v in ACTUAL['arms'][arm]['test'].items() if key.startswith('int8')]
+    ax.set_xscale('log')
+    ax.set_xticks([.005,.02,.1,.5,1,3])
+    ax.set_xticklabels(['0.005','0.02','0.1','0.5','1','3'])
+    ax.set(xlabel='Compressed file rate (bits/pixel, log scale) ↓',ylabel='Mean test PSNR (dB) ↑',
+           xlim=(min(x for x,y in all_points)*.8,max(x for x,y in all_points)*1.2),
+           ylim=(min(y for x,y in all_points)-1,max(y for x,y in all_points)+1.5))
     ax.grid(linewidth=.65);ax.set_axisbelow(True)
     ax.legend(loc='upper left',fontsize=11,labelspacing=.65)
     return save_chart(fig,'zstd_trials_vs_jpeg')
@@ -376,12 +387,12 @@ rule_note(s,'The gradient is estimated from file-size measurements; Zstd itself 
 
 # 11 / A single comparison graph, without another method section.
 s=slide('v3, Zstd fine-tuning trials and JPEG','04 / Quality versus file size',
-    'All points come from saved measurements on the same 100 full-resolution DIV2K test images. Lower bits per pixel means smaller complete files; higher mean image PSNR means better reconstruction. V3 is shown at its recorded int8+Zstd operating point, 1.530628 bpp and 33.046795 dB. Trial 6 A and B each have measured quantizer multipliers 1,2,4,8, connected as curves. A is the matched reconstruction-only fine-tuning control; B adds the measured Zstd file-size penalty. Their architecture, frozen scales and Zstd settings agree. Trial 5 is retained only as its already stated single operating point, 0.735242 bpp and 31.815383 dB; no additional method discussion or sweep is introduced. JPEG is the shared measured Pillow/libjpeg benchmark with 4:2:0 subsampling and optimized tables. The plot includes its measured settings in the shown 0.30–1.82 bpp window. The v3 marker nearly overlaps the highest-rate A point because their recorded rates and PSNR are very close; no points are moved or jittered. Lines connect measured settings, not new measurements. Trial 4 has no completed test curve and is not plotted. Training budgets differ across trials, so the figure compares delivered codecs rather than isolating the effect of each training method. All neural sizes include the Zstd latent-file metadata; shared decoder weights are reported separately.',
+    'All points come from saved measurements on the same 100 full-resolution DIV2K test images. Lower bits per pixel means smaller complete files; higher mean image PSNR means better reconstruction. V3 is shown at its recorded int8+Zstd operating point, 1.530628 bpp and 33.046795 dB. Trial 6 A and B each have measured quantizer multipliers 1,2,4,8, connected as curves. A is the matched reconstruction-only fine-tuning control; B adds the measured Zstd file-size penalty. Their architecture, frozen scales and Zstd settings agree. Trial 5 B at lambda 0.001 now shows its complete measured quantizer sweep: multipliers 1,2,4,8,16,32. All six points are included, including the low-quality coarse settings. Its base operating point remains 0.735242 bpp at 31.815383 dB. No extra method section is introduced. JPEG is the shared measured Pillow/libjpeg benchmark with 4:2:0 subsampling and optimized tables. All twelve measured JPEG quality settings are shown. The horizontal axis is logarithmic to cover the entire measured rate range without clipping the very low-rate trial-5 points. The v3 marker nearly overlaps the highest-rate A point because their recorded rates and PSNR are very close; no points are moved or jittered. Lines connect measured settings, not new measurements. Trial 4 has no completed test curve and is not plotted. Training budgets differ across trials, so the figure compares delivered codecs rather than isolating the effect of each training method. All neural sizes include the Zstd latent-file metadata; shared decoder weights are reported separately.',
     ['experiments/baseline_v3/evaluation/summary.json','experiments/zstd_actual_size/A/test_summary.json',
      'experiments/zstd_actual_size/B/test_summary.json','experiments/zstd_ab_finetune/ft_B_lambda0.001/test_summary.json',
      'experiments/references/jpeg/evaluation/jpeg_summary.json'])
 image(s,CHART['trials'],.7,1.82,11.95,4.52)
-rule_note(s,'100 test images. Lower rate and higher PSNR are better; points are measured settings, joined by lines.')
+rule_note(s,'100 test images. All measured settings shown; lower rate and higher PSNR are better. Rate axis: log scale.')
 
 # Visual results from saved fine-tuned weights, with a shared error-map scale.
 def reconstruction_slide(name, title, rows):

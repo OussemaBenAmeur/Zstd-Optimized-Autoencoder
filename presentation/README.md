@@ -1,6 +1,6 @@
 # Zstd-Optimized Autoencoder — ENISo presentation
 
-An English, 16:9, 15-slide presentation focused on Zstd file-size optimization and reconstructed images. Source evidence is pinned to commit `104cf3e`; updated 11 December 2026.
+An English, 16:9, 15-slide presentation focused on Zstd file-size optimization and reconstructed images. Source evidence is pinned to commit `e5f6b05`; updated 11 December 2026.
 
 **Authors:** Oussema Ben Ameur and Yacin Ben Kacem  
 **Academic supervisor:** Dr Mehrez Abdellaoui  
@@ -25,7 +25,7 @@ Allow approximately 13–16 minutes.
 | 7–8 | Experiment sequence and baseline selection |
 | 9 | Compact summary of experiments 4, 5 and 6; experiment 5 has one operating point and no dedicated method section |
 | 10 | Non-differentiability and zeroth-order optimization: perturb → quantize/compress → compare bytes → update encoder |
-| 11 | One graph comparing v3, trial 6 A/B, the single trial-5 reference point, and JPEG |
+| 11 | One graph comparing v3, trial 6 A/B, trial 5’s full quantizer curve, and JPEG |
 | 12–14 | Original, reconstructed and error-map comparisons |
 | 15 | Thank you |
 
@@ -59,7 +59,10 @@ The deck builds from committed measurements and image assets without training or
 Slides have editable text and tables, embedded notes, white backgrounds, Source Serif Pro headings, Source Sans Pro body text and a restrained red accent. The PDF preserves the reviewed fonts and layout. The ENISo logo attribution is in [assets/eniso_attribution.txt](assets/eniso_attribution.txt).
 
 The comparison graph uses mean test PSNR versus measured complete file bpp. Trial
-6 A and B curves connect the four measured quantizer settings; v3 and trial 5
-are single operating points. JPEG uses the shared measured benchmark. All use
+6 A and B curves connect their four measured quantizer settings. Trial 5 B at
+λ = 0.001 includes all six quantizer multipliers (1, 2, 4, 8, 16, 32), and all
+12 JPEG quality settings are shown. The rate axis is logarithmic to include the
+full measured range without clipping coarse-quantizer points. V3 remains one
+recorded operating point. All use
 the same 100 full-resolution images. Budgets differ across trials, and the
 figure is not an equal-budget comparison of training methods.

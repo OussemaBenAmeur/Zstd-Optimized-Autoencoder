@@ -1,5 +1,5 @@
 {
-  "source_commit": "104cf3eb90840e4f2b035fac7004042dab39ed21",
+  "source_commit": "e5f6b0580caa51c8a712ad282dd004c72aacacc0",
   "slide_count": 15,
   "pdf_page_count": 15,
   "embedded_notes": 15,
@@ -9,7 +9,7 @@
     9,
     10
   ],
-  "visual_review": "Slide 11 comparison graph reviewed individually in rendered PDF; preceding short section and image layouts preserved.",
+  "visual_review": "Slide 11 with the full trial-5 curve and full JPEG range reviewed individually in rendered PDF.",
   "background": "white on all slides",
   "new_experiment": "Measured Zstd file-size loss with an estimated finite-difference backward; no entropy proxy.",
   "metrics_checked": {
@@ -19,12 +19,12 @@
   },
   "artifacts": {
     "Zstd_Optimized_Autoencoder_ENISo.pptx": {
-      "bytes": 4137246,
-      "sha256": "a714e9a78434aa2af839bf1383a9bda16b19870eafdeb6ef2c78073f9a1ccb77"
+      "bytes": 4136938,
+      "sha256": "6066dae071304c9432a622cbd0e2e32db812fd3c0762a9793d9287e181557c27"
     },
     "Zstd_Optimized_Autoencoder_ENISo.pdf": {
-      "bytes": 1305342,
-      "sha256": "095dee648a729aa635ada8cbc6ee813356410c6b70c916f2a0e1e4c21058d12c"
+      "bytes": 1306206,
+      "sha256": "c36e771abfa7343c640130ec45e4e305da4710640eebcaed984b3ab986e84759"
     }
   },
   "focus": "Trial summary, zeroth-order optimization, original/reconstruction/error pictures, thank you.",
@@ -50,18 +50,18 @@
     "method": "Zeroth-order paired size measurements estimate the gradient sent through the encoder.",
     "exact_derivative_through_zstd": false
   },
-  "experiment_5": "One operating point in experiment table and comparison graph; no dedicated method section.",
+  "experiment_5": "One operating point in summary table; full six-point quantizer curve on shared graph; no dedicated method section.",
   "comparison_graph": {
     "slide": 11,
     "sources": [
       "v3 baseline",
       "trial 6 A",
       "trial 6 B",
-      "trial 5 single reference point",
+      "trial 5 B full curve",
       "JPEG"
     ],
     "test_images": 100,
-    "x": "measured complete file bpp",
+    "x": "measured complete file bpp, log scale",
     "y": "mean image PSNR",
     "trial_6_quantizer_multipliers": [
       1,
@@ -69,6 +69,16 @@
       4,
       8
     ],
-    "lines": "connect measured operating points"
+    "lines": "connect measured operating points",
+    "trial_5_quantizer_multipliers": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "jpeg_quality_settings": 12,
+    "range": "all measured quantizer and JPEG settings; no clipping"
   }
 }
